@@ -129,7 +129,19 @@ void App::startSearchFlow()
     }
 
     refreshIndex();
-    if (useDirectSearch || indexOk) enterSearch();
+
+    std::string resolvedBase;
+    std::string domainErr;
+    const bool hasDomain = domain::loadBaseUrl(resolvedBase, domainErr);
+
+    if (useDirectSearch)
+    {
+        if (hasDomain) enterSearch();
+        else startPrepare(true); // résoudra le domaine (et l'index si nécessaire) avant d'ouvrir la recherche
+        return;
+    }
+
+    if (indexOk && hasDomain) enterSearch();
     else startPrepare(true);
 }
 
@@ -150,13 +162,17 @@ void App::startPrepare(bool thenSearch)
     activeInput = nullptr;
     screen = Screen::Prepare;
 
-    task.start([](TaskContext& ctx, std::string& err)
+    const bool directOnly = useDirectSearch;
+
+    task.start([directOnly](TaskContext& ctx, std::string& err)
     {
-        ctx.progress.stageTotal = 2;
+        ctx.progress.stageTotal = directOnly ? 1 : 2;
 
         ctx.progress.stage = 1;
         std::string ext;
         if (!domain::resolve(ctx, ext, err)) return false;
+
+        if (directOnly) return true;
 
         ctx.progress.stage = 2;
         return sitemap::buildIndex(ctx, err);
@@ -182,7 +198,11 @@ void App::onPrepareDone()
     }
 
     refreshIndex();
-    if (!indexOk) { fail("La base de recherche est vide ou invalide (data/heritage.json)."); return; }
+    if (!useDirectSearch && !indexOk)
+    {
+        fail("La base de recherche est vide ou invalide (data/heritage.json).");
+        return;
+    }
 
     if (prepThenSearch) enterSearch();
     else { goSettings(); info = "Base de recherche mise à jour."; }
