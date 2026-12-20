@@ -7,6 +7,9 @@
 #include "platform.h"
 #include "utils.h"
 
+#include <algorithm>
+#include <cmath>
+
 namespace screens
 {
     namespace
@@ -35,87 +38,266 @@ namespace screens
         using namespace layout;
 
         header("");
-        gfx::text("Dossier : " + gfx::fitTail(app.settings.destination, 640), 40, 68, color::MUTED);
-        gfx::button(SETTINGS_BTN, "Paramètres", mx, my);
 
-        // ---- colonne gauche : dossiers de la destination ----
-        gfx::text("Dossiers  (" + std::to_string(app.folders.size()) + ")", FOLDER_LST.x, 100, color::TEXT);
+        gfx::text(
+            "Dossier : " + gfx::fitTail(app.settings.destination, 640),
+            40, 68, color::MUTED
+        );
+
+
+        // ---- Bouton Paramètres ----
+
+        const bool settingsHover =
+            gfx::inRect(mx, my, SETTINGS_BTN);
+
+        // Animation progressive
+        static float settingsScale = 1.0f;
+        static Uint32 previousTicks = SDL_GetTicks();
+
+        const Uint32 currentTicks = SDL_GetTicks();
+
+        float deltaTime = (currentTicks - previousTicks) / 1000.0f;
+        previousTicks = currentTicks;
+
+        deltaTime = std::min(deltaTime, 0.05f);
+
+        const float targetScale = settingsHover ? 1.20f : 1.0f;
+
+        // Interpolation fluide
+        const float speed = 12.0f;
+
+        settingsScale +=
+            (targetScale - settingsScale) *
+            (1.0f - std::exp(-speed * deltaTime));
+
+        // Rotation légère et dynamique
+        const float time = currentTicks / 1000.0f;
+
+        const double angle = settingsHover
+            ? 12.0 * std::sin(time * 5.0f)
+            : 0.0;
+
+        // Taille animée
+        const int iconSize = static_cast<int>(28 * settingsScale);
+
+        SDL_Rect settingsIcon = {
+            SETTINGS_BTN.x + (SETTINGS_BTN.w - iconSize) / 2,
+            SETTINGS_BTN.y + (SETTINGS_BTN.h - iconSize) / 2,
+            iconSize,
+            iconSize
+        };
+
+        // Fond au survol
+        if (settingsHover)
+        {
+            gfx::fillRect(SETTINGS_BTN, color::INPUT);
+        }
+
+        // SVG haute résolution avec rotation
+        gfx::drawSvgRotated(
+            "resources/ui/settings.svg",
+            settingsIcon,
+            angle
+        );
+
+
+        // ---- Colonne gauche : dossiers ----
+        gfx::text(
+            "Dossiers (" + std::to_string(app.folders.size()) + ")",
+            FOLDER_LST.x, 100, color::TEXT
+        );
+
         gfx::fillRect(FOLDER_LST, color::PANEL);
 
         const int folderH = int(app.folders.size()) * LIB_ROW_H;
-        app.folderScroll = gfx::clampScroll(app.folderScroll, folderH, FOLDER_LST.h);
+
+        app.folderScroll = gfx::clampScroll(
+            app.folderScroll, folderH, FOLDER_LST.h
+        );
 
         if (app.folders.empty())
         {
-            gfx::text("Aucun dossier pour l'instant.", FOLDER_LST.x + 15, FOLDER_LST.y + 15, color::MUTED);
+            gfx::text(
+                "Aucun dossier pour l'instant.",
+                FOLDER_LST.x + 15,
+                FOLDER_LST.y + 15,
+                color::MUTED
+            );
         }
         else
         {
             gfx::clip(&FOLDER_LST);
+
             for (size_t i = 0; i < app.folders.size(); ++i)
             {
-                SDL_Rect row = rowRect(FOLDER_LST, app.folderScroll, LIB_ROW_H, int(i));
-                if (row.y + row.h < FOLDER_LST.y || row.y > FOLDER_LST.y + FOLDER_LST.h) continue;
+                SDL_Rect row = rowRect(
+                    FOLDER_LST,
+                    app.folderScroll,
+                    LIB_ROW_H,
+                    int(i)
+                );
+
+                if (row.y + row.h < FOLDER_LST.y ||
+                    row.y > FOLDER_LST.y + FOLDER_LST.h)
+                    continue;
 
                 const FolderEntry& f = app.folders[i];
-                const bool selected = f.name == app.selectedFolder;
-                const bool hover = gfx::inRect(mx, my, row) && gfx::inRect(mx, my, FOLDER_LST);
-                gfx::fillRect(row, selected ? color::BUTTON : (hover ? color::INPUT : color::PANEL));
 
-                const std::string count = std::to_string(f.pdfCount) + " PDF";
+                const bool selected = f.name == app.selectedFolder;
+
+                const bool hover =
+                    gfx::inRect(mx, my, row) &&
+                    gfx::inRect(mx, my, FOLDER_LST);
+
+                gfx::fillRect(
+                    row,
+                    selected ? color::BUTTON :
+                    (hover ? color::INPUT : color::PANEL)
+                );
+
+                const std::string count =
+                    std::to_string(f.pdfCount) + " PDF";
+
                 const int cw = gfx::textWidth(count);
-                gfx::text(gfx::fitHead(f.name, row.w - cw - 40), row.x + 12, row.y + 8, color::TEXT);
-                gfx::text(count, row.x + row.w - cw - 12, row.y + 8, selected ? color::TEXT : color::MUTED);
+
+                gfx::text(
+                    gfx::fitHead(f.name, row.w - cw - 40),
+                    row.x + 12,
+                    row.y + 8,
+                    color::TEXT
+                );
+
+                gfx::text(
+                    count,
+                    row.x + row.w - cw - 12,
+                    row.y + 8,
+                    selected ? color::TEXT : color::MUTED
+                );
             }
+
             gfx::clip(nullptr);
-            gfx::scrollbar(FOLDER_LST, folderH, app.folderScroll);
+
+            gfx::scrollbar(
+                FOLDER_LST,
+                folderH,
+                app.folderScroll
+            );
         }
 
-        // ---- colonne centrale : PDF du dossier choisi ----
-        gfx::text(app.selectedFolder.empty()
-                      ? std::string("PDF")
-                      : gfx::fitHead("PDF  -  " + app.selectedFolder, PDF_LST.w),
-                  PDF_LST.x, 100, color::TEXT);
+        // ---- Colonne centrale : PDF ----
+        gfx::text(
+            app.selectedFolder.empty()
+                ? std::string("PDF")
+                : gfx::fitHead(
+                    "PDF - " + app.selectedFolder,
+                    PDF_LST.w
+                ),
+            PDF_LST.x,
+            100,
+            color::TEXT
+        );
+
         gfx::fillRect(PDF_LST, color::PANEL);
 
         const int pdfH = int(app.pdfs.size()) * LIB_ROW_H;
-        app.pdfScroll = gfx::clampScroll(app.pdfScroll, pdfH, PDF_LST.h);
+
+        app.pdfScroll = gfx::clampScroll(
+            app.pdfScroll, pdfH, PDF_LST.h
+        );
 
         if (app.selectedFolder.empty())
         {
-            gfx::text("Choisis un dossier à gauche.", PDF_LST.x + 15, PDF_LST.y + 15, color::MUTED);
+            gfx::text(
+                "Choisis un dossier à gauche.",
+                PDF_LST.x + 15,
+                PDF_LST.y + 15,
+                color::MUTED
+            );
         }
         else if (app.pdfs.empty())
         {
-            gfx::text("Aucun PDF dans ce dossier.", PDF_LST.x + 15, PDF_LST.y + 15, color::MUTED);
+            gfx::text(
+                "Aucun PDF dans ce dossier.",
+                PDF_LST.x + 15,
+                PDF_LST.y + 15,
+                color::MUTED
+            );
         }
         else
         {
             gfx::clip(&PDF_LST);
+
             for (size_t i = 0; i < app.pdfs.size(); ++i)
             {
-                SDL_Rect row = rowRect(PDF_LST, app.pdfScroll, LIB_ROW_H, int(i));
-                if (row.y + row.h < PDF_LST.y || row.y > PDF_LST.y + PDF_LST.h) continue;
+                SDL_Rect row = rowRect(
+                    PDF_LST,
+                    app.pdfScroll,
+                    LIB_ROW_H,
+                    int(i)
+                );
+
+                if (row.y + row.h < PDF_LST.y ||
+                    row.y > PDF_LST.y + PDF_LST.h)
+                    continue;
 
                 const PdfEntry& p = app.pdfs[i];
-                const bool hover = gfx::inRect(mx, my, row) && gfx::inRect(mx, my, PDF_LST);
-                gfx::fillRect(row, hover ? color::HOVER : color::PANEL);
+
+                const bool hover =
+                    gfx::inRect(mx, my, row) &&
+                    gfx::inRect(mx, my, PDF_LST);
+
+                gfx::fillRect(
+                    row,
+                    hover ? color::HOVER : color::PANEL
+                );
 
                 const std::string size = utils::formatBytes(p.size);
                 const int sw = gfx::textWidth(size);
-                gfx::text(gfx::fitHead(p.name, row.w - sw - 40), row.x + 12, row.y + 8, color::TEXT);
-                gfx::text(size, row.x + row.w - sw - 12, row.y + 8, color::MUTED);
+
+                gfx::text(
+                    gfx::fitHead(p.name, row.w - sw - 40),
+                    row.x + 12,
+                    row.y + 8,
+                    color::TEXT
+                );
+
+                gfx::text(
+                    size,
+                    row.x + row.w - sw - 12,
+                    row.y + 8,
+                    color::MUTED
+                );
             }
+
             gfx::clip(nullptr);
-            gfx::scrollbar(PDF_LST, pdfH, app.pdfScroll);
+
+            gfx::scrollbar(
+                PDF_LST,
+                pdfH,
+                app.pdfScroll
+            );
         }
 
-        // ---- colonne droite : acces a la recherche ----
-        gfx::button(START_BTN, "Rechercher un manga", mx, my, !utils::trim(app.settings.destination).empty());
+        // ---- Accès à la recherche ----
+        gfx::button(
+            START_BTN,
+            "Rechercher un manga",
+            mx,
+            my,
+            !utils::trim(app.settings.destination).empty()
+        );
 
         if (!app.info.empty())
-            gfx::text(gfx::fitHead(app.info, 780), 40, 648, color::FINISHED);
+        {
+            gfx::text(
+                gfx::fitHead(app.info, 780),
+                40,
+                648,
+                color::FINISHED
+            );
+        }
     }
+
 
     void clickHome(App& app, int x, int y)
     {

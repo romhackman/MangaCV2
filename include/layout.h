@@ -13,7 +13,7 @@ namespace layout
     inline constexpr SDL_Rect PRIMARY = { 560, 640, 270,  40 };
 
     // ---- accueil ----
-    inline constexpr SDL_Rect SETTINGS_BTN = { 820,  20, 140,  40 };
+    inline constexpr SDL_Rect SETTINGS_BTN = { 910, 20, 50, 50 };
     inline constexpr SDL_Rect FOLDER_LST   = {  40, 130, 290, 490 };
     inline constexpr SDL_Rect PDF_LST      = { 345, 130, 370, 490 };
     inline constexpr SDL_Rect START_BTN    = { 735, 130, 225,  60 };

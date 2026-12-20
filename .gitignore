@@ -3,4 +3,5 @@ _command.txt
 dist/
 backup/
 build/
-.svg*
+*.ps1
+.vscode/
