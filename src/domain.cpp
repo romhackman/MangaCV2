@@ -180,7 +180,7 @@ namespace domain
             {
                 error = "Domaine de transfert invalide : " + transferUrl;
                 return false;
-            }
+            } 
 
             ctx.log.line("Nouveau domaine detecte : " + transferUrl);
 
