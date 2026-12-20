@@ -1,0 +1,6 @@
+_command.txt
+.scan/
+dist/
+backup/
+build/
+.svg*

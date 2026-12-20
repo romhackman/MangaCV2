@@ -11,7 +11,7 @@ namespace cfg
     constexpr int WINDOW_H = 700;
 
     constexpr const char* APP_NAME    = "Manga Downloader";
-    constexpr const char* APP_VERSION = "v0.2.0";
+    constexpr const char* APP_VERSION = "v0.2.1";
 
     // Tous les chemins sont relatifs au dossier de l'exe
     // (le programme s'y place au demarrage).
