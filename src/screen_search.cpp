@@ -115,87 +115,86 @@ namespace screens
             iconSize
         };
 
-            // Icône SVG agrandie et centrée
-            gfx::drawSvgRotated(
-                "resources/ui/home.svg",
-                homeIcon,
-                angle
-            );
+        // Icône SVG agrandie et centrée
+        gfx::drawSvgRotated(
+            "resources/ui/home.svg",
+            homeIcon,
+            angle
+        );
+    }
+
+    // ======================================================
+    // GESTION DES CLICS - RECHERCHE
+    // ======================================================
+    void clickSearch(App& app, int x, int y)
+    {
+        using namespace layout;
+
+        if (gfx::inRect(x, y, SEARCH_BOX))
+            app.activeInput = &app.searchText;
+
+        auto resetResults = [&]()
+        {
+            app.cancelSearch();
+            app.results.clear();
+            app.searched = false;
+            app.showingScans = false;
+            app.searchError.clear();
+            app.searchScroll = 0;
+        };
+
+        // Source Anime-Sama direct
+        if (gfx::inRect(x, y, MODE_DIRECT))
+        {
+            resetResults();
+            app.useDirectSearch = true;
         }
 
-
-        // ======================================================
-        // GESTION DES CLICS - RECHERCHE
-        // ======================================================
-        void clickSearch(App& app, int x, int y)
+        // Source Sitemap
+        if (gfx::inRect(x, y, MODE_SITEMAP))
         {
-            using namespace layout;
+            resetResults();
+            app.useDirectSearch = false;
+            app.refreshIndex();
 
-            if (gfx::inRect(x, y, SEARCH_BOX))
-                app.activeInput = &app.searchText;
-
-            auto resetResults = [&]()
+            if (!app.indexOk)
             {
-                app.cancelSearch();
-                app.results.clear();
-                app.searched = false;
-                app.showingScans = false;
-                app.searchError.clear();
-                app.searchScroll = 0;
-            };
-
-            // Source Anime-Sama direct
-            if (gfx::inRect(x, y, MODE_DIRECT))
-            {
-                resetResults();
-                app.useDirectSearch = true;
-            }
-
-            // Source Sitemap
-            if (gfx::inRect(x, y, MODE_SITEMAP))
-            {
-                resetResults();
-                app.useDirectSearch = false;
-                app.refreshIndex();
-
-                if (!app.indexOk)
-                {
-                    app.startPrepare(true);
-                    return;
-                }
-            }
-
-            // Bouton rechercher
-            if (gfx::inRect(x, y, SEARCH_BTN))
-                app.doSearch();
-
-            // Bouton accueil
-            if (gfx::inRect(x, y, HOME_BTN))
-            {
-                app.goHome();
+                app.startPrepare(true);
                 return;
             }
+        }
 
-            // Sélection d'un résultat
-            if (gfx::inRect(x, y, SEARCH_LST))
+        // Bouton rechercher
+        if (gfx::inRect(x, y, SEARCH_BTN))
+            app.doSearch();
+
+        // Bouton accueil
+        if (gfx::inRect(x, y, HOME_BTN))
+        {
+            app.goHome();
+            return;
+        }
+
+        // Sélection d'un résultat
+        if (gfx::inRect(x, y, SEARCH_LST))
+        {
+            for (size_t i = 0; i < app.results.size(); ++i)
             {
-                for (size_t i = 0; i < app.results.size(); ++i)
-                {
-                    SDL_Rect row = {
-                        SEARCH_LST.x,
-                        SEARCH_LST.y + int(i) * SEARCH_ROW_H - app.searchScroll,
-                        SEARCH_LST.w - 14,
-                        55
-                    };
+                SDL_Rect row = {
+                    SEARCH_LST.x,
+                    SEARCH_LST.y + int(i) * SEARCH_ROW_H - app.searchScroll,
+                    SEARCH_LST.w - 14,
+                    55
+                };
 
-                    if (gfx::inRect(x, y, row))
-                    {
-                        app.chooseResult(app.results[i]);
-                        break;
-                    }
+                if (gfx::inRect(x, y, row))
+                {
+                    app.chooseResult(app.results[i]);
+                    break;
                 }
             }
         }
+    }
 
     // ======================================================
     // CHAPITRES
@@ -281,8 +280,52 @@ namespace screens
             backIcon,
             backAngle
         );
-        
-        gfx::button(PRIMARY, "Télécharger", mx, my, app.selectedCount() > 0);
+
+        // ---- Bouton Télécharger (SVG, grossissement seul) ----
+
+        const bool canDownload = app.selectedCount() > 0;
+        const bool dlHover = canDownload && gfx::inRect(mx, my, PRIMARY);
+
+        static float dlScale = 1.0f;
+        static Uint32 dlPreviousTicks = SDL_GetTicks();
+
+        const Uint32 dlCurrentTicks = SDL_GetTicks();
+        float dlDeltaTime = (dlCurrentTicks - dlPreviousTicks) / 1000.0f;
+        dlPreviousTicks = dlCurrentTicks;
+        dlDeltaTime = std::min(dlDeltaTime, 0.05f);
+
+        const float dlTargetScale = dlHover ? 1.06f : 1.0f;
+        const float dlSpeed = 12.0f;
+
+        dlScale +=
+            (dlTargetScale - dlScale) *
+            (1.0f - std::exp(-dlSpeed * dlDeltaTime));
+
+        const int dlW = static_cast<int>(PRIMARY.w * dlScale);
+        const int dlH = static_cast<int>(PRIMARY.h * dlScale);
+
+        SDL_Rect dlRect = {
+            PRIMARY.x + (PRIMARY.w - dlW) / 2,
+            PRIMARY.y + (PRIMARY.h - dlH) / 2,
+            dlW,
+            dlH
+        };
+
+        gfx::drawSvgRotated(
+            "resources/ui/download.svg",
+            dlRect,
+            0.0
+        );
+
+        const std::string dlLabel = "Télécharger";
+        const int textX = dlRect.x + static_cast<int>(22 * dlScale);
+        const int textY = dlRect.y + static_cast<int>(10 * dlScale);
+        gfx::text(dlLabel, textX, textY, canDownload ? color::TEXT : color::MUTED);
+
+        if (!canDownload)
+        {
+            gfx::fillRect(dlRect, SDL_Color{ 18, 20, 28, 130 });
+        }
     }
 
     void clickChapters(App& app, int x, int y)
