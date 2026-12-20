@@ -236,7 +236,52 @@ namespace screens
         gfx::clip(nullptr);
         gfx::scrollbar(CHAP_LST, contentH, app.chapterScroll);
 
-        gfx::button(BACK, "Retour", mx, my);
+        // ---- Bouton Retour ----
+
+        const bool backHover = gfx::inRect(mx, my, BACK);
+
+        // Animation progressive
+        static float backScale = 1.0f;
+        static Uint32 backPreviousTicks = SDL_GetTicks();
+
+        const Uint32 backCurrentTicks = SDL_GetTicks();
+
+        float backDeltaTime = (backCurrentTicks - backPreviousTicks) / 1000.0f;
+        backPreviousTicks = backCurrentTicks;
+
+        backDeltaTime = std::min(backDeltaTime, 0.05f);
+
+        const float backTargetScale = backHover ? 1.20f : 1.0f;
+        const float backSpeed = 12.0f;
+
+        backScale +=
+            (backTargetScale - backScale) *
+            (1.0f - std::exp(-backSpeed * backDeltaTime));
+
+        // Rotation légère au survol
+        const float backTime = backCurrentTicks / 1000.0f;
+
+        const double backAngle = backHover
+            ? 12.0 * std::sin(backTime * 5.0f)
+            : 0.0;
+
+        // Taille de l'icône
+        const int backIconSize = static_cast<int>(44 * backScale);
+
+        SDL_Rect backIcon = {
+            CHAP_LST.x + (44 - backIconSize) / 2,
+            BACK.y + (BACK.h - backIconSize) / 2,
+            backIconSize,
+            backIconSize
+        };
+
+        // Icône SVG agrandie et centrée
+        gfx::drawSvgRotated(
+            "resources/ui/back.svg",
+            backIcon,
+            backAngle
+        );
+        
         gfx::button(PRIMARY, "Télécharger", mx, my, app.selectedCount() > 0);
     }
 
