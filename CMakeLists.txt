@@ -13,7 +13,7 @@ if(NOT CMAKE_BUILD_TYPE)
     set(CMAKE_BUILD_TYPE Release CACHE STRING "" FORCE)
 endif()
 
-option(STATIC_LINK "Lier statiquement les bibliotheques (aucune DLL a cote de l'exe)" OFF)
+option(STATIC_LINK "Lier statiquement les bibliotheques tierces quand possible" ON)
 
 # ---- sortie : dist/MangaCV2.exe ----
 set(DIST_DIR "${CMAKE_SOURCE_DIR}/dist")
@@ -30,9 +30,23 @@ pkg_check_modules(CURL     REQUIRED IMPORTED_TARGET libcurl)
 
 # libharu : pkg-config d'abord, sinon recherche manuelle
 pkg_check_modules(HPDF IMPORTED_TARGET libharu)
+set(HPDF_STATIC_FOUND FALSE)
 if(NOT HPDF_FOUND)
     find_path(HPDF_INCLUDE_DIR hpdf.h)
-    find_library(HPDF_LIBRARY NAMES hpdf libhpdf)
+    if(STATIC_LINK)
+        set(_ORIG_SUFFIXES "${CMAKE_FIND_LIBRARY_SUFFIXES}")
+        set(CMAKE_FIND_LIBRARY_SUFFIXES ".a")
+        find_library(HPDF_STATIC_LIB NAMES hpdf libhpdf)
+        set(CMAKE_FIND_LIBRARY_SUFFIXES "${_ORIG_SUFFIXES}")
+        if(HPDF_STATIC_LIB)
+            set(HPDF_LIBRARY "${HPDF_STATIC_LIB}")
+            set(HPDF_STATIC_FOUND TRUE)
+        else()
+            find_library(HPDF_LIBRARY NAMES hpdf libhpdf)
+        endif()
+    else()
+        find_library(HPDF_LIBRARY NAMES hpdf libhpdf)
+    endif()
     if(NOT HPDF_INCLUDE_DIR OR NOT HPDF_LIBRARY)
         message(FATAL_ERROR "libharu introuvable : pacman -S mingw-w64-ucrt-x86_64-libharu")
     endif()
@@ -85,12 +99,61 @@ else()
 endif()
 
 if(STATIC_LINK)
-    target_compile_options(MangaCV2 PRIVATE ${SDL2_STATIC_CFLAGS_OTHER} ${CURL_STATIC_CFLAGS_OTHER})
+    # Force pkg-config a resoudre les dependances transitives statiques
+    set(PKG_CONFIG_EXECUTABLE "${PKG_CONFIG_EXECUTABLE}")
+    execute_process(
+        COMMAND "${PKG_CONFIG_EXECUTABLE}" --static --cflags sdl2 SDL2_ttf libcurl
+        OUTPUT_VARIABLE STATIC_PKG_CFLAGS
+        OUTPUT_STRIP_TRAILING_WHITESPACE
+    )
+    execute_process(
+        COMMAND "${PKG_CONFIG_EXECUTABLE}" --static --libs SDL2_ttf sdl2 libcurl
+        OUTPUT_VARIABLE STATIC_PKG_LIBS
+        OUTPUT_STRIP_TRAILING_WHITESPACE
+    )
+
+    if(STATIC_PKG_CFLAGS)
+        separate_arguments(STATIC_PKG_CFLAGS_LIST NATIVE_COMMAND "${STATIC_PKG_CFLAGS}")
+        target_compile_options(MangaCV2 PRIVATE ${STATIC_PKG_CFLAGS_LIST})
+    endif()
+
     target_compile_definitions(MangaCV2 PRIVATE CURL_STATICLIB)
+
+    if(STATIC_PKG_LIBS)
+        separate_arguments(STATIC_PKG_LIBS_LIST NATIVE_COMMAND "${STATIC_PKG_LIBS}")
+    endif()
+
+    set(STATIC_HPDF_LIBS_LIST "")
+    if(HPDF_FOUND)
+        execute_process(
+            COMMAND "${PKG_CONFIG_EXECUTABLE}" --static --libs libharu
+            OUTPUT_VARIABLE STATIC_HPDF_LIBS
+            OUTPUT_STRIP_TRAILING_WHITESPACE
+        )
+        if(STATIC_HPDF_LIBS)
+            separate_arguments(STATIC_HPDF_LIBS_LIST NATIVE_COMMAND "${STATIC_HPDF_LIBS}")
+        endif()
+    endif()
+
     target_link_libraries(MangaCV2 PRIVATE
-        ${SDL2_TTF_STATIC_LDFLAGS} ${SDL2_STATIC_LDFLAGS} ${CURL_STATIC_LDFLAGS}
-        ${HPDF_STATIC_LDFLAGS} ${HPDF_LIBRARY})
-    target_link_options(MangaCV2 PRIVATE -static)
+        ${STATIC_PKG_LIBS_LIST}
+        ${STATIC_HPDF_LIBS_LIST}
+        ${HPDF_TARGET}
+    )
+    target_link_options(MangaCV2 PRIVATE -static -static-libgcc -static-libstdc++)
+
+    # Copie libhpdf.dll dans dist/ si seule la version dynamique existe dans MSYS2
+    if(NOT HPDF_STATIC_FOUND)
+        get_filename_component(MINGW_BIN_DIR "${CMAKE_CXX_COMPILER}" DIRECTORY)
+        set(HPDF_DLL "${MINGW_BIN_DIR}/libhpdf.dll")
+        if(EXISTS "${HPDF_DLL}")
+            add_custom_command(TARGET MangaCV2 POST_BUILD
+                COMMAND ${CMAKE_COMMAND} -E copy_if_different
+                    "${HPDF_DLL}"
+                    "${DIST_DIR}/libhpdf.dll"
+            )
+        endif()
+    endif()
 else()
     target_link_libraries(MangaCV2 PRIVATE
         PkgConfig::SDL2_TTF PkgConfig::SDL2 PkgConfig::CURL ${HPDF_TARGET})
