@@ -2,6 +2,7 @@
 #include "screens.h"
 
 #include <algorithm>
+#include <cmath>
 
 #include "config.h"
 #include "gfx.h"
@@ -10,6 +11,69 @@
 
 #include <algorithm>
 #include <cmath>
+
+namespace
+{
+    void drawAnimatedIconButton(const char* svgPath,
+                                const SDL_Rect& btnRect,
+                                int iconX,
+                                int iconBaseWidth,
+                                float& scale,
+                                Uint32& previousTicks,
+                                int mx,
+                                int my)
+    {
+        const bool hover = gfx::inRect(mx, my, btnRect);
+
+        const Uint32 currentTicks = SDL_GetTicks();
+        float deltaTime = (currentTicks - previousTicks) / 1000.0f;
+        previousTicks = currentTicks;
+        deltaTime = std::min(deltaTime, 0.05f);
+
+        const float targetScale = hover ? 1.20f : 1.0f;
+        const float speed = 12.0f;
+
+        scale += (targetScale - scale) * (1.0f - std::exp(-speed * deltaTime));
+
+        const float time = currentTicks / 1000.0f;
+        const double angle = hover ? 12.0 * std::sin(time * 5.0f) : 0.0;
+
+        const int iconSize = static_cast<int>(44 * scale);
+
+        SDL_Rect iconRect = {
+            iconX + (iconBaseWidth - iconSize) / 2,
+            btnRect.y + (btnRect.h - iconSize) / 2,
+            iconSize,
+            iconSize
+        };
+
+        gfx::drawSvgRotated(svgPath, iconRect, angle);
+    }
+
+    void drawCancelButton(int mx, int my)
+    {
+        using namespace layout;
+        static float scale = 1.0f;
+        static Uint32 previousTicks = SDL_GetTicks();
+        drawAnimatedIconButton("resources/ui/back.svg", BACK, CHAP_LST.x, 44, scale, previousTicks, mx, my);
+    }
+
+    void drawDownloadCancelButton(int mx, int my)
+    {
+        using namespace layout;
+        static float scale = 1.0f;
+        static Uint32 previousTicks = SDL_GetTicks();
+        drawAnimatedIconButton("resources/ui/back_r.svg", BACK, CHAP_LST.x, 44, scale, previousTicks, mx, my);
+    }
+
+    void drawHomeButton(int mx, int my)
+    {
+        using namespace layout;
+        static float scale = 1.0f;
+        static Uint32 previousTicks = SDL_GetTicks();
+        drawAnimatedIconButton("resources/ui/home.svg", HOME_BTN, HOME_BTN.x, HOME_BTN.w, scale, previousTicks, mx, my);
+    }
+} // namespace
 
 namespace screens
 {
@@ -28,7 +92,7 @@ namespace screens
         gfx::progress(BAR_B, -1.0, color::SEARCHING, ticks);
 
         gfx::logBox(app.task.log().tail(6), 40, 400, 920, 6);
-        gfx::button(BACK, "Annuler", mx, my, true, true);
+        drawCancelButton(mx, my);
     }
 
     void renderScraping(App& app, int mx, int my, Uint32 ticks)
@@ -41,7 +105,7 @@ namespace screens
         gfx::progress(BAR_B, -1.0, color::SEARCHING, ticks);
 
         gfx::logBox(app.task.log().tail(6), 40, 400, 920, 6);
-        gfx::button(BACK, "Annuler", mx, my, true, true);
+        drawCancelButton(mx, my);
     }
 
     void renderDownload(App& app, int mx, int my, Uint32 ticks)
@@ -89,7 +153,7 @@ namespace screens
         }
 
         gfx::logBox(app.task.log().tail(6), 40, 400, 920, 6);
-        gfx::button(BACK, "Annuler", mx, my, true, true);
+        drawDownloadCancelButton(mx, my);
     }
 
     void renderDone(App& app, int mx, int my, Uint32 ticks)
@@ -118,7 +182,7 @@ namespace screens
         }
 
         gfx::button(PRIMARY, "Ouvrir le dossier", mx, my);
-        gfx::button(BACK, "Accueil", mx, my);
+        drawHomeButton(mx, my);
     }
 
     void renderError(App& app, int mx, int my, Uint32)
@@ -143,8 +207,7 @@ namespace screens
             msg = utils::trim(msg);
             y += 28;
         }
-
-        gfx::button(layout::BACK, "Accueil", mx, my);
+        drawHomeButton(mx, my);
     }
 
     void clickProgress(App& app, int x, int y)
