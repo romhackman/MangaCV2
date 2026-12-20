@@ -8,9 +8,10 @@
 namespace layout
 {
     // ---- communs ----
-    inline constexpr SDL_Rect QUIT    = { 850, 640, 110,  40 };
-    inline constexpr SDL_Rect BACK    = {  40, 640, 180,  40 };
-    inline constexpr SDL_Rect PRIMARY = { 560, 640, 270,  40 };
+    inline constexpr SDL_Rect QUIT      = { 850, 640, 110, 40 };
+    inline constexpr SDL_Rect BACK      = {  40, 640, 180, 40 };
+    inline constexpr SDL_Rect HOME_BTN  = {  40, 620,  60, 60 };
+    inline constexpr SDL_Rect PRIMARY   = { 560, 640, 270, 40 };
 
     // ---- accueil ----
     inline constexpr SDL_Rect SETTINGS_BTN = { 910, 20, 50, 50 };

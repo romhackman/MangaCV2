@@ -354,7 +354,57 @@ namespace screens
 
         if (!app.info.empty()) gfx::text(app.info, 40, 520, color::FINISHED);
 
-        gfx::button(BACK, "Retour", mx, my);
+        // ---- Bouton Accueil ----
+
+        const bool homeHover = gfx::inRect(mx, my, HOME_BTN);
+
+        // Animation progressive
+        static float homeScale = 1.0f;
+        static Uint32 previousTicks = SDL_GetTicks();
+
+        const Uint32 currentTicks = SDL_GetTicks();
+
+        float deltaTime = (currentTicks - previousTicks) / 1000.0f;
+        previousTicks = currentTicks;
+
+        deltaTime = std::min(deltaTime, 0.05f);
+
+        const float targetScale = homeHover ? 1.20f : 1.0f;
+        const float speed = 12.0f;
+
+        homeScale +=
+            (targetScale - homeScale) *
+            (1.0f - std::exp(-speed * deltaTime));
+
+        // Rotation légère au survol
+        const float time = currentTicks / 1000.0f;
+
+        const double angle = homeHover
+            ? 12.0 * std::sin(time * 5.0f)
+            : 0.0;
+
+        // Taille de l'icône
+        const int iconSize = static_cast<int>(44 * homeScale);
+
+        SDL_Rect homeIcon = {
+            HOME_BTN.x + (HOME_BTN.w - iconSize) / 2,
+            HOME_BTN.y + (HOME_BTN.h - iconSize) / 2,
+            iconSize,
+            iconSize
+        };
+
+        // Fond au survol
+        if (homeHover)
+        {
+            gfx::fillRect(HOME_BTN, color::INPUT);
+        }
+
+        // Icône SVG agrandie et centrée
+        gfx::drawSvgRotated(
+            "resources/ui/home.svg",
+            homeIcon,
+            angle
+        );
     }
 
     void clickSettings(App& app, int x, int y)
@@ -377,6 +427,10 @@ namespace screens
 
         if (gfx::inRect(x, y, BASE_BTN)) { app.updateIndex(); return; }
         if (gfx::inRect(x, y, CACHE_BTN)) app.clearCacheOrConfirm();
-        if (gfx::inRect(x, y, BACK)) app.leaveSettings();
+        if (gfx::inRect(x, y, HOME_BTN))
+        {
+            app.leaveSettings();
+            return;
+        }
     }
 }

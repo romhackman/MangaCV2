@@ -6,6 +6,9 @@
 #include "layout.h"
 #include "utils.h"
 
+#include <algorithm>
+#include <cmath>
+
 namespace screens
 {
     // ======================================================
@@ -73,51 +76,126 @@ namespace screens
             gfx::scrollbar(SEARCH_LST, contentH, app.searchScroll);
         }
 
-        gfx::button(BACK, "Accueil", mx, my);
-    }
+        // ---- Bouton Accueil ----
 
-    void clickSearch(App& app, int x, int y)
-    {
-        using namespace layout;
+        const bool homeHover = gfx::inRect(mx, my, HOME_BTN);
 
-        if (gfx::inRect(x, y, SEARCH_BOX)) app.activeInput = &app.searchText;
+        // Animation progressive
+        static float homeScale = 1.0f;
+        static Uint32 previousTicks = SDL_GetTicks();
 
-        auto resetResults = [&]()
-        {
-            app.cancelSearch();
-            app.results.clear();
-            app.searched = false;
-            app.showingScans = false;
-            app.searchError.clear();
-            app.searchScroll = 0;
+        const Uint32 currentTicks = SDL_GetTicks();
+
+        float deltaTime = (currentTicks - previousTicks) / 1000.0f;
+        previousTicks = currentTicks;
+
+        deltaTime = std::min(deltaTime, 0.05f);
+
+        const float targetScale = homeHover ? 1.20f : 1.0f;
+        const float speed = 12.0f;
+
+        homeScale +=
+            (targetScale - homeScale) *
+            (1.0f - std::exp(-speed * deltaTime));
+
+        // Rotation légère au survol
+        const float time = currentTicks / 1000.0f;
+
+        const double angle = homeHover
+            ? 12.0 * std::sin(time * 5.0f)
+            : 0.0;
+
+        // Taille de l'icône
+        const int iconSize = static_cast<int>(44 * homeScale);
+
+        SDL_Rect homeIcon = {
+            HOME_BTN.x + (HOME_BTN.w - iconSize) / 2,
+            HOME_BTN.y + (HOME_BTN.h - iconSize) / 2,
+            iconSize,
+            iconSize
         };
 
-        if (gfx::inRect(x, y, MODE_DIRECT))
-        {
-            resetResults();
-            app.useDirectSearch = true;
-        }
-        if (gfx::inRect(x, y, MODE_SITEMAP))
-        {
-            resetResults();
-            app.useDirectSearch = false;
-            app.refreshIndex();
-            if (!app.indexOk) { app.startPrepare(true); return; }
+            // Icône SVG agrandie et centrée
+            gfx::drawSvgRotated(
+                "resources/ui/home.svg",
+                homeIcon,
+                angle
+            );
         }
 
-        if (gfx::inRect(x, y, SEARCH_BTN)) app.doSearch();
-        if (gfx::inRect(x, y, BACK)) { app.goHome(); return; }
 
-        if (gfx::inRect(x, y, SEARCH_LST))
+        // ======================================================
+        // GESTION DES CLICS - RECHERCHE
+        // ======================================================
+        void clickSearch(App& app, int x, int y)
         {
-            for (size_t i = 0; i < app.results.size(); ++i)
+            using namespace layout;
+
+            if (gfx::inRect(x, y, SEARCH_BOX))
+                app.activeInput = &app.searchText;
+
+            auto resetResults = [&]()
             {
-                SDL_Rect row = { SEARCH_LST.x, SEARCH_LST.y + int(i) * SEARCH_ROW_H - app.searchScroll,
-                                 SEARCH_LST.w - 14, 55 };
-                if (gfx::inRect(x, y, row)) { app.chooseResult(app.results[i]); break; }
+                app.cancelSearch();
+                app.results.clear();
+                app.searched = false;
+                app.showingScans = false;
+                app.searchError.clear();
+                app.searchScroll = 0;
+            };
+
+            // Source Anime-Sama direct
+            if (gfx::inRect(x, y, MODE_DIRECT))
+            {
+                resetResults();
+                app.useDirectSearch = true;
+            }
+
+            // Source Sitemap
+            if (gfx::inRect(x, y, MODE_SITEMAP))
+            {
+                resetResults();
+                app.useDirectSearch = false;
+                app.refreshIndex();
+
+                if (!app.indexOk)
+                {
+                    app.startPrepare(true);
+                    return;
+                }
+            }
+
+            // Bouton rechercher
+            if (gfx::inRect(x, y, SEARCH_BTN))
+                app.doSearch();
+
+            // Bouton accueil
+            if (gfx::inRect(x, y, HOME_BTN))
+            {
+                app.goHome();
+                return;
+            }
+
+            // Sélection d'un résultat
+            if (gfx::inRect(x, y, SEARCH_LST))
+            {
+                for (size_t i = 0; i < app.results.size(); ++i)
+                {
+                    SDL_Rect row = {
+                        SEARCH_LST.x,
+                        SEARCH_LST.y + int(i) * SEARCH_ROW_H - app.searchScroll,
+                        SEARCH_LST.w - 14,
+                        55
+                    };
+
+                    if (gfx::inRect(x, y, row))
+                    {
+                        app.chooseResult(app.results[i]);
+                        break;
+                    }
+                }
             }
         }
-    }
 
     // ======================================================
     // CHAPITRES

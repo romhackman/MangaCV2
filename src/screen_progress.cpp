@@ -8,6 +8,9 @@
 #include "layout.h"
 #include "utils.h"
 
+#include <algorithm>
+#include <cmath>
+
 namespace screens
 {
     void renderPrepare(App& app, int mx, int my, Uint32 ticks)
