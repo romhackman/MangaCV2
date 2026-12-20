@@ -8,6 +8,8 @@
 #include "config.h"
 #include "http.h"
 #include "utils.h"
+#include <cctype>
+#include <set>
 
 namespace fs = std::filesystem;
 using json = nlohmann::json;
@@ -34,25 +36,70 @@ namespace
         return "";
     }
 
+    // Détecte dynamiquement le domaine de destination d'une page de transfert
+    std::string extractTransferUrl(const std::string& html)
+    {
+        const std::string marker = "var TV";
+        size_t pos = html.find(marker);
+
+        if (pos == std::string::npos)
+            return "";
+
+        pos = html.find('=', pos);
+        if (pos == std::string::npos)
+            return "";
+
+        ++pos;
+
+        while (pos < html.size() &&
+            std::isspace(static_cast<unsigned char>(html[pos])))
+            ++pos;
+
+        if (pos >= html.size() ||
+            (html[pos] != '\'' && html[pos] != '"'))
+            return "";
+
+        char quote = html[pos++];
+
+        size_t end = html.find(quote, pos);
+        if (end == std::string::npos)
+            return "";
+
+        return html.substr(pos, end - pos);
+    }
+
     // https://www.anime-sama.to/xyz -> "to"
     std::string extractExtension(const std::string& url)
     {
         std::string host;
+
         size_t proto = url.find("://");
-        host = (proto != std::string::npos) ? url.substr(proto + 3) : url;
+        host = (proto != std::string::npos)
+            ? url.substr(proto + 3)
+            : url;
 
         size_t endHost = host.find_first_of("/?#");
-        if (endHost != std::string::npos) host = host.substr(0, endHost);
+        if (endHost != std::string::npos)
+            host = host.substr(0, endHost);
 
         size_t port = host.find(':');
-        if (port != std::string::npos) host = host.substr(0, port);
+        if (port != std::string::npos)
+            host = host.substr(0, port);
 
-        if (host.rfind("www.", 0) == 0) host = host.substr(4);
+        if (host.rfind("www.", 0) == 0)
+            host = host.substr(4);
 
         const std::string marker = "anime-sama.";
-        size_t pos = host.find(marker);
-        if (pos == std::string::npos) return "";
-        return host.substr(pos + marker.size());
+
+        if (host.rfind(marker, 0) != 0)
+            return "";
+
+        std::string ext = host.substr(marker.size());
+
+        if (ext.empty() || ext.find('.') != std::string::npos)
+            return "";
+
+        return ext;
     }
 
     std::string makeAbsolute(std::string href, const std::string& base)
@@ -103,13 +150,72 @@ namespace domain
             return false;
         }
 
-        extension = extractExtension(second.finalUrl);
-        if (extension.empty())
+        // Suivre les pages de transfert successives
+        std::string finalUrl = second.finalUrl;
+        std::string currentBody = second.body;
+
+        std::set<std::string> visited;
+
+        bool transferLimitReached = true;
+
+        for (int i = 0; i < 10; ++i)
         {
-            error = "Extension du domaine introuvable (URL obtenue : " + second.finalUrl + ").";
+            if (!visited.insert(finalUrl).second)
+            {
+                error = "Boucle de redirection detectee : " + finalUrl;
+                return false;
+            }
+
+            ctx.log.line("URL actuelle : " + finalUrl);
+
+            std::string transferUrl = extractTransferUrl(currentBody);
+
+            if (transferUrl.empty())
+            {
+                transferLimitReached = false;
+                break;
+            }
+
+            if (extractExtension(transferUrl).empty())
+            {
+                error = "Domaine de transfert invalide : " + transferUrl;
+                return false;
+            }
+
+            ctx.log.line("Nouveau domaine detecte : " + transferUrl);
+
+            http::Request nextReq = req;
+            nextReq.url = transferUrl;
+
+            http::Response next = session.get(nextReq, &ctx.cancelFlag);
+
+            if (!next.ok)
+            {
+                error = "Impossible de joindre " + transferUrl +
+                        " (" + next.error + ")";
+                return false;
+            }
+
+            finalUrl = next.finalUrl;
+            currentBody = std::move(next.body);
+        }
+
+        if (transferLimitReached)
+        {
+            error = "Limite de 10 transferts atteinte.";
             return false;
         }
-        ctx.log.line("Extension du domaine : " + extension);
+        
+        // Extraction de la dernière extension
+        extension = extractExtension(finalUrl);
+
+        if (extension.empty())
+        {
+            error = "Extension Anime-Sama introuvable. URL finale : " + finalUrl;
+            return false;
+        }
+
+        ctx.log.line("Domaine final detecte : anime-sama." + extension);
 
         std::error_code ec;
         fs::create_directories("data", ec);
