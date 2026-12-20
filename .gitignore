@@ -5,3 +5,4 @@ backup/
 build/
 *.ps1
 .vscode/
+*.pem

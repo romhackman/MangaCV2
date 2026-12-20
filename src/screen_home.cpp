@@ -383,16 +383,97 @@ namespace screens
         // ---- base de recherche ----
         gfx::text("Base de recherche", 40, 295, color::TEXT);
         if (app.indexOk)
-            gfx::text("Prête  (" + std::to_string(app.indexCount) + " mangas)", 250, 295, color::FINISHED);
+            gfx::text("Prête  (" + std::to_string(app.indexCount) + " mangas)", 40, 335, color::FINISHED);
         else
-            gfx::text("Non générée (créée à la première recherche locale)", 250, 295, color::SEARCHING);
-        gfx::button(BASE_BTN, "Mettre à jour la base", mx, my);
+            gfx::text("Non générée (créée à la première recherche locale)", 40, 335, color::SEARCHING);
+
+        // ---- Bouton Mettre à jour la base (reload.svg) ----
+        const bool baseHover = gfx::inRect(mx, my, BASE_BTN);
+
+        static float baseScale = 1.0f;
+        static Uint32 basePrevTicks = SDL_GetTicks();
+
+        const Uint32 baseNowTicks = SDL_GetTicks();
+        float baseDelta = (baseNowTicks - basePrevTicks) / 1000.0f;
+        basePrevTicks = baseNowTicks;
+        baseDelta = std::min(baseDelta, 0.05f);
+
+        const float baseTargetScale = baseHover ? 1.20f : 1.0f;
+
+        baseScale +=
+            (baseTargetScale - baseScale) *
+            (1.0f - std::exp(-animSpeed * baseDelta));
+
+        const float baseTime = baseNowTicks / 1000.0f;
+        const double baseAngle = baseHover
+            ? 12.0 * std::sin(baseTime * 5.0f)
+            : 0.0;
+
+        const int baseIconSize = static_cast<int>(36 * baseScale);
+
+        SDL_Rect baseIcon = {
+            BASE_BTN.x + (BASE_BTN.w - baseIconSize) / 2,
+            BASE_BTN.y + (BASE_BTN.h - baseIconSize) / 2,
+            baseIconSize,
+            baseIconSize
+        };
+
+        if (baseHover)
+        {
+            gfx::fillRect(BASE_BTN, color::INPUT);
+        }
+
+        gfx::drawSvgRotated(
+            "resources/ui/reload.svg",
+            baseIcon,
+            baseAngle
+        );
 
         // ---- cache ----
         gfx::text("Cache", 40, 405, color::TEXT);
-        gfx::text(utils::formatBytes(app.cacheBytes), 250, 405, color::MUTED);
-        const bool confirming = SDL_GetTicks() < app.clearConfirmUntil;
-        gfx::button(CACHE_BTN, confirming ? "Cliquer pour confirmer" : "Vider le cache", mx, my, true, true);
+        gfx::text(utils::formatBytes(app.cacheBytes), 40, 445, color::MUTED);
+
+        // ---- Bouton Vider le cache (trash.svg) ----
+        const bool cacheHover = gfx::inRect(mx, my, CACHE_BTN);
+
+        static float cacheScale = 1.0f;
+        static Uint32 cachePrevTicks = SDL_GetTicks();
+
+        const Uint32 cacheNowTicks = SDL_GetTicks();
+        float cacheDelta = (cacheNowTicks - cachePrevTicks) / 1000.0f;
+        cachePrevTicks = cacheNowTicks;
+        cacheDelta = std::min(cacheDelta, 0.05f);
+
+        const float cacheTargetScale = cacheHover ? 1.20f : 1.0f;
+
+        cacheScale +=
+            (cacheTargetScale - cacheScale) *
+            (1.0f - std::exp(-animSpeed * cacheDelta));
+
+        const float cacheTime = cacheNowTicks / 1000.0f;
+        const double cacheAngle = cacheHover
+            ? 12.0 * std::sin(cacheTime * 5.0f)
+            : 0.0;
+
+        const int cacheIconSize = static_cast<int>(36 * cacheScale);
+
+        SDL_Rect cacheIcon = {
+            CACHE_BTN.x + (CACHE_BTN.w - cacheIconSize) / 2,
+            CACHE_BTN.y + (CACHE_BTN.h - cacheIconSize) / 2,
+            cacheIconSize,
+            cacheIconSize
+        };
+
+        if (cacheHover)
+        {
+            gfx::fillRect(CACHE_BTN, color::INPUT);
+        }
+
+        gfx::drawSvgRotated(
+            "resources/ui/trash.svg",
+            cacheIcon,
+            cacheAngle
+        );
 
         if (!app.info.empty()) gfx::text(app.info, 40, 520, color::FINISHED);
 
@@ -401,37 +482,36 @@ namespace screens
 
         // Animation progressive
         static float homeScale = 1.0f;
-        static Uint32 previousTicks = SDL_GetTicks();
+        static Uint32 homePrevTicks = SDL_GetTicks();
 
-        const Uint32 currentTicks = SDL_GetTicks();
+        const Uint32 homeNowTicks = SDL_GetTicks();
 
-        float deltaTime = (currentTicks - previousTicks) / 1000.0f;
-        previousTicks = currentTicks;
+        float homeDelta = (homeNowTicks - homePrevTicks) / 1000.0f;
+        homePrevTicks = homeNowTicks;
 
-        deltaTime = std::min(deltaTime, 0.05f);
+        homeDelta = std::min(homeDelta, 0.05f);
 
-        const float targetScale = homeHover ? 1.20f : 1.0f;
-        const float speed = 12.0f;
+        const float homeTargetScale = homeHover ? 1.20f : 1.0f;
 
         homeScale +=
-            (targetScale - homeScale) *
-            (1.0f - std::exp(-speed * deltaTime));
+            (homeTargetScale - homeScale) *
+            (1.0f - std::exp(-animSpeed * homeDelta));
 
         // Rotation légère au survol
-        const float time = currentTicks / 1000.0f;
+        const float homeTime = homeNowTicks / 1000.0f;
 
-        const double angle = homeHover
-            ? 12.0 * std::sin(time * 5.0f)
+        const double homeAngle = homeHover
+            ? 12.0 * std::sin(homeTime * 5.0f)
             : 0.0;
 
         // Taille de l'icône
-        const int iconSize = static_cast<int>(44 * homeScale);
+        const int homeIconSize = static_cast<int>(44 * homeScale);
 
         SDL_Rect homeIcon = {
-            HOME_BTN.x + (HOME_BTN.w - iconSize) / 2,
-            HOME_BTN.y + (HOME_BTN.h - iconSize) / 2,
-            iconSize,
-            iconSize
+            HOME_BTN.x + (HOME_BTN.w - homeIconSize) / 2,
+            HOME_BTN.y + (HOME_BTN.h - homeIconSize) / 2,
+            homeIconSize,
+            homeIconSize
         };
 
         // Fond au survol
@@ -444,7 +524,7 @@ namespace screens
         gfx::drawSvgRotated(
             "resources/ui/home.svg",
             homeIcon,
-            angle
+            homeAngle
         );
     }
 
