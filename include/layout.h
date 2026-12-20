@@ -21,8 +21,8 @@ namespace layout
     inline constexpr int      LIB_ROW_H    = 44;
 
     // ---- parametres ----
-    inline constexpr SDL_Rect DEST_BOX   = {  40, 150, 700,  50 };
-    inline constexpr SDL_Rect DEST_BTN   = { 760, 150, 200,  50 };
+    inline constexpr SDL_Rect DEST_BOX = { 40, 150, 700, 50 };
+    inline constexpr SDL_Rect DEST_BTN = { 748, 157, 36, 36 };
     inline constexpr SDL_Rect OPEN_CHECK = {  40, 225,  30,  30 };
     inline constexpr SDL_Rect BASE_BTN   = {  40, 340, 300,  45 };
     inline constexpr SDL_Rect CACHE_BTN  = {  40, 450, 300,  45 };

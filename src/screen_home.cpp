@@ -333,7 +333,49 @@ namespace screens
         const bool focus = app.activeInput == &app.settings.destination;
         gfx::text(gfx::fitTail(app.settings.destination, DEST_BOX.w - 30) + ((focus && (ticks / 500) % 2) ? "|" : ""),
                   DEST_BOX.x + 15, DEST_BOX.y + 14, color::TEXT);
-        gfx::button(DEST_BTN, "Changer...", mx, my);
+
+        // ---- Bouton Dossier (folder.svg) ----
+        const bool destHover = gfx::inRect(mx, my, DEST_BTN);
+
+        static float destScale = 1.0f;
+        static Uint32 destPrevTicks = SDL_GetTicks();
+
+        const Uint32 nowTicks = SDL_GetTicks();
+        float destDelta = (nowTicks - destPrevTicks) / 1000.0f;
+        destPrevTicks = nowTicks;
+        destDelta = std::min(destDelta, 0.05f);
+
+        const float destTargetScale = destHover ? 1.20f : 1.0f;
+        const float animSpeed = 12.0f;
+
+        destScale +=
+            (destTargetScale - destScale) *
+            (1.0f - std::exp(-animSpeed * destDelta));
+
+        const float animTime = nowTicks / 1000.0f;
+        const double destAngle = destHover
+            ? 12.0 * std::sin(animTime * 5.0f)
+            : 0.0;
+
+        const int destIconSize = static_cast<int>(36 * destScale);
+
+        SDL_Rect destIcon = {
+            DEST_BTN.x + (DEST_BTN.w - destIconSize) / 2,
+            DEST_BTN.y + (DEST_BTN.h - destIconSize) / 2,
+            destIconSize,
+            destIconSize
+        };
+
+        if (destHover)
+        {
+            gfx::fillRect(DEST_BTN, color::INPUT);
+        }
+
+        gfx::drawSvgRotated(
+            "resources/ui/folder.svg",
+            destIcon,
+            destAngle
+        );
 
         gfx::checkbox(OPEN_CHECK, app.settings.openWhenDone);
         gfx::text("Ouvrir le dossier à la fin du téléchargement", 85, 228, color::TEXT);
@@ -355,7 +397,6 @@ namespace screens
         if (!app.info.empty()) gfx::text(app.info, 40, 520, color::FINISHED);
 
         // ---- Bouton Accueil ----
-
         const bool homeHover = gfx::inRect(mx, my, HOME_BTN);
 
         // Animation progressive
