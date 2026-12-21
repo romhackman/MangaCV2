@@ -1,13 +1,17 @@
 #include "c_download.h"
 
 #include <algorithm>
+#include <atomic>
 #include <cctype>
+#include <chrono>
+#include <cmath>
 #include <cstddef>
 #include <filesystem>
 #include <fstream>
 #include <iostream>
 #include <set>
 #include <string>
+#include <thread>
 #include <vector>
 
 #include <nlohmann/json.hpp>
@@ -23,6 +27,8 @@ namespace download_cli
     namespace
     {
         constexpr const char* kChaptersCachePath = "data/last_chapters.json";
+        constexpr int kProgressBarWidth = 28;
+        constexpr auto kProgressPollInterval = std::chrono::milliseconds(100);
 
         std::string toLower(std::string s)
         {
@@ -63,6 +69,158 @@ namespace download_cli
                 std::cout << "Reponse invalide. Veuillez taper 'y' ou 'n'.\n";
             }
         }
+
+        const char* phaseLabel(Phase p)
+        {
+            switch (p)
+            {
+                case Phase::Download: return "Telechargement";
+                case Phase::Pdf:      return "Creation PDF";
+                case Phase::Copy:     return "Copie";
+                case Phase::Idle:
+                default:              return "Preparation";
+            }
+        }
+
+        double computeOverallRatio(const Progress& progress)
+        {
+            const Phase p = progress.current();
+            const int stage = std::max(0, progress.stage.load());
+            const int stageTotal = std::max(0, progress.stageTotal.load());
+            const int item = std::max(0, progress.item.load());
+            const int itemTotal = std::max(0, progress.itemTotal.load());
+
+            double phaseFraction = 0.0;
+            if (stageTotal > 0)
+            {
+                double s = static_cast<double>(std::min(stage, stageTotal)) / static_cast<double>(stageTotal);
+                if (itemTotal > 0 && stage < stageTotal)
+                {
+                    const double sub = static_cast<double>(std::min(item, itemTotal)) / static_cast<double>(itemTotal);
+                    s = (static_cast<double>(stage) + sub) / static_cast<double>(stageTotal);
+                }
+                phaseFraction = std::clamp(s, 0.0, 1.0);
+            }
+            else if (itemTotal > 0)
+            {
+                phaseFraction = std::clamp(
+                    static_cast<double>(std::min(item, itemTotal)) / static_cast<double>(itemTotal),
+                    0.0,
+                    1.0
+                );
+            }
+
+            // Poids indicatifs des 3 phases : Download (65%), Pdf (25%), Copy (10%)
+            switch (p)
+            {
+                case Phase::Idle:
+                    return 0.0;
+                case Phase::Download:
+                    return 0.65 * phaseFraction;
+                case Phase::Pdf:
+                    return 0.65 + 0.25 * (stageTotal > 0 || itemTotal > 0 ? phaseFraction : 0.5);
+                case Phase::Copy:
+                    return 0.90 + 0.10 * (stageTotal > 0 || itemTotal > 0 ? phaseFraction : 0.5);
+                default:
+                    return 0.0;
+            }
+        }
+
+        std::string formatProgressLine(const Progress& progress, std::size_t& lastRenderedLen)
+        {
+            const double ratio = std::clamp(computeOverallRatio(progress), 0.0, 1.0);
+            const int percent = static_cast<int>(std::llround(ratio * 100.0));
+            const int filled = static_cast<int>(std::llround(ratio * static_cast<double>(kProgressBarWidth)));
+
+            std::string bar;
+            bar.reserve(static_cast<std::size_t>(kProgressBarWidth));
+            for (int i = 0; i < kProgressBarWidth; ++i)
+            {
+                if (i < filled)
+                    bar.push_back('#');
+                else if (i == filled && filled < kProgressBarWidth)
+                    bar.push_back('>');
+                else
+                    bar.push_back('-');
+            }
+
+            const Phase p = progress.current();
+            const int stage = progress.stage.load();
+            const int stageTotal = progress.stageTotal.load();
+            const int item = progress.item.load();
+            const int itemTotal = progress.itemTotal.load();
+
+            std::string detail = phaseLabel(p);
+            if (stageTotal > 0)
+            {
+                detail += " [" + std::to_string(stage) + "/" + std::to_string(stageTotal) + "]";
+            }
+            if (itemTotal > 0)
+            {
+                detail += " (" + std::to_string(item) + "/" + std::to_string(itemTotal) + ")";
+            }
+
+            std::string line = "\r[" + bar + "] " +
+                               (percent < 10 ? "  " : (percent < 100 ? " " : "")) +
+                               std::to_string(percent) + "% - " + detail;
+
+            const std::size_t contentLen = line.size() - 1; // exclut '\r'
+            if (contentLen < lastRenderedLen)
+            {
+                line.append(lastRenderedLen - contentLen, ' ');
+            }
+            lastRenderedLen = contentLen;
+            return line;
+        }
+
+        class ConsoleProgressBar
+        {
+        public:
+            explicit ConsoleProgressBar(const Progress& progress)
+                : progress_(progress), stop_(false), lastLen_(0)
+            {
+                worker_ = std::thread([this]() { runLoop(); });
+            }
+
+            ~ConsoleProgressBar()
+            {
+                stop();
+            }
+
+            ConsoleProgressBar(const ConsoleProgressBar&) = delete;
+            ConsoleProgressBar& operator=(const ConsoleProgressBar&) = delete;
+
+            void stop()
+            {
+                bool expected = false;
+                if (!stop_.compare_exchange_strong(expected, true))
+                    return;
+
+                if (worker_.joinable())
+                    worker_.join();
+
+                // Efface proprement la ligne de barre avant d'afficher la suite
+                if (lastLen_ > 0)
+                {
+                    std::cout << '\r' << std::string(lastLen_, ' ') << '\r' << std::flush;
+                }
+            }
+
+        private:
+            void runLoop()
+            {
+                while (!stop_.load())
+                {
+                    std::cout << formatProgressLine(progress_, lastLen_) << std::flush;
+                    std::this_thread::sleep_for(kProgressPollInterval);
+                }
+            }
+
+            const Progress& progress_;
+            std::atomic<bool> stop_;
+            std::size_t lastLen_;
+            std::thread worker_;
+        };
 
         bool loadScrapeResultFromJson(
             const nlohmann::json& doc,
@@ -265,7 +423,7 @@ namespace download_cli
             return 1;
         }
 
-        // 5. Execution du pipeline de telechargement
+        // 5. Execution du pipeline de telechargement avec barre de progression
         Logger logger;
         Progress progress;
         TaskContext ctx{
@@ -277,14 +435,18 @@ namespace download_cli
         DownloadOutcome outcome;
         std::string error;
 
-        const bool ok = pipeline::runDownload(
-            ctx,
-            manga,
-            chapterNames,
-            destination,
-            outcome,
-            error
-        );
+        bool ok = false;
+        {
+            ConsoleProgressBar progressBar(progress);
+            ok = pipeline::runDownload(
+                ctx,
+                manga,
+                chapterNames,
+                destination,
+                outcome,
+                error
+            );
+        }
 
         if (!ok)
         {
