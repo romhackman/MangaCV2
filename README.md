@@ -10,8 +10,7 @@
 
 Application Windows en C++ (interface SDL2) pour rechercher un manga, choisir ses chapitres, télécharger les images et créer un PDF par chapitre.
 
-> **Version :** v0.2.2 — redonte des UI avec des SVG pour ramplacer certain bouton.
-
+> **Version :** v0.2.1 — un nouveau systeme pour trouver le nom de domaine de anime-sama.
 ---
 
 ## 1. Fonctionnement
