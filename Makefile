@@ -1,7 +1,7 @@
 .PHONY: all configure build static clean rebuild check run help
 
 BUILD_DIR = build
-DIST_DIR  = dist
+DIST_DIR  = dist/app
 CXX_PATH  = /ucrt64/bin/g++.exe
 
 all: configure build

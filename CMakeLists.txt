@@ -15,8 +15,8 @@ endif()
 
 option(STATIC_LINK "Lier statiquement les bibliotheques tierces quand possible" ON)
 
-# ---- sortie : dist/MangaCV2.exe ----
-set(DIST_DIR "${CMAKE_SOURCE_DIR}/dist")
+# ---- sortie : dist/app/MangaCV2.exe ----
+set(DIST_DIR "${CMAKE_SOURCE_DIR}/dist/app")
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${DIST_DIR}")
 foreach(CONFIG DEBUG RELEASE RELWITHDEBINFO MINSIZEREL)
     set(CMAKE_RUNTIME_OUTPUT_DIRECTORY_${CONFIG} "${DIST_DIR}")
