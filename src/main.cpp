@@ -68,8 +68,12 @@ int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int)
         return 1;
     }
 
-    SDL_Window* window = SDL_CreateWindow(cfg::APP_NAME, SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED,
-                                          cfg::WINDOW_W, cfg::WINDOW_H, SDL_WINDOW_SHOWN);
+    const std::string windowTitle =
+        std::string(cfg::APP_NAME) + " " + cfg::APP_VERSION + " - " + cfg::APP_CREATOR;
+
+    SDL_Window* window = SDL_CreateWindow(windowTitle.c_str(),
+                                        SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED,
+                                        cfg::WINDOW_W, cfg::WINDOW_H, SDL_WINDOW_SHOWN);
     std::string error;
     if (!window || !gfx::init(window, error))
     {

@@ -8,8 +8,6 @@ namespace screens
 {
     void header(const std::string& subtitle)
     {
-        gfx::text("Manga Downloader", 40, 25, color::TEXT, true);
-        gfx::text(cfg::APP_VERSION, 330, 36, color::MUTED);
         if (!subtitle.empty()) gfx::text(subtitle, 40, 68, color::MUTED);
     }
 
