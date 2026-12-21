@@ -19,6 +19,7 @@
 #include "c_help.h"
 #include "c_search.h"
 #include "c_sitemap.h"
+#include "c_storage.h"
 
 namespace fs = std::filesystem;
 
@@ -175,6 +176,18 @@ int main(int argc, char* argv[])
                 return status;
             }
             return chapter_cli::run(g_interrupted);
+        }
+    }
+
+    // ======================================================
+    // COMMANDE -clear (nettoie data/ sauf domaine.json)
+    // ======================================================
+
+    for (int i = 1; i < argc; ++i)
+    {
+        if (std::string(argv[i]) == "-clear")
+        {
+            return storage_cli::clearDataExceptDomain();
         }
     }
 

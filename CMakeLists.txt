@@ -79,6 +79,7 @@ set(CLI_SOURCES
     src/cli/c_search.cpp
     src/cli/c_chapter.cpp
     src/cli/c_download.cpp
+    src/cli/c_storage.cpp
     ${CORE_SOURCES}
 )
 
@@ -110,18 +111,6 @@ if(EXISTS "${CLI_RC}" AND EXISTS "${CLI_ICON}")
 else()
     message(STATUS "Pas d'icone CLI : exe sans icone.")
 endif()
-
-# ---- sources CLI ----
-set(CLI_SOURCES
-    src/cli/main.cpp
-    src/cli/c_help.cpp
-    src/cli/c_domain.cpp
-    src/cli/c_sitemap.cpp
-    src/cli/c_search.cpp
-    src/cli/c_chapter.cpp
-    src/cli/c_download.cpp
-    ${CORE_SOURCES}
-)
 
 # ---- cibles ----
 add_executable(MangaCV2 ${APP_SOURCES})

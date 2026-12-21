@@ -42,6 +42,7 @@ namespace cli
             << "\n"
             << "Aide :\n"
             << "  -v, --version             Affiche la version du CLI et quitte.\n"
+            << "  -clear                    Supprime le contenu de data/ sauf domaine.json.\n"
             << "  -h, --help                Affiche cette aide et quitte.\n";
     }
 }
