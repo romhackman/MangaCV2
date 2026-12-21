@@ -7,4 +7,3 @@ build/
 .vscode/
 *.pem
 .vscode/
-src/cli/

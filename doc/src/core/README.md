@@ -10,3 +10,6 @@
 - [`search.md`](search.md)
 - [`sitemap.md`](sitemap.md)
 - [`storage.md`](storage.md)
+- [`task.md`](task.md)
+- [`utils.md`](utils.md)
+- [`platform.md`](platform.md)
