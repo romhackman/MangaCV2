@@ -5,7 +5,7 @@
 
 namespace download_cli
 {
-    // Lance la preparation / confirmation du telechargement (-dc [-o <destination>])
+    // Lance la preparation / confirmation / execution du telechargement (-dc [-o <destination>])
     // launchDir : dossier depuis lequel l'utilisateur a execute la commande
     int run(
         int argc,

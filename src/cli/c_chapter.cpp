@@ -11,7 +11,9 @@
 
 #include <nlohmann/json.hpp>
 
+#include "model.h"
 #include "scraper.h"
+#include "task.h"
 
 namespace fs = std::filesystem;
 
@@ -222,17 +224,24 @@ namespace chapter_cli
                     fs::create_directories(outPath.parent_path());
                 }
 
+                const bool hasExplicitSelection = !selectedIndices.empty();
                 nlohmann::json chaptersJson = nlohmann::json::array();
                 long long totalImages = 0;
 
                 for (std::size_t i = 0; i < result.chapters.size(); ++i)
                 {
                     const auto& ch = result.chapters[i];
+                    const std::size_t oneBasedIndex = i + 1;
+                    const bool isSelected = hasExplicitSelection
+                        ? (selectedIndices.find(oneBasedIndex) != selectedIndices.end())
+                        : ch.selected;
+
                     totalImages += ch.images;
                     chaptersJson.push_back({
-                        {"index", i + 1},
+                        {"index", oneBasedIndex},
                         {"name", ch.name},
-                        {"images", ch.images}
+                        {"images", ch.images},
+                        {"selected", isSelected}
                     });
                 }
 
@@ -246,7 +255,7 @@ namespace chapter_cli
                     {"chapters", chaptersJson}
                 };
 
-                if (!selectedIndices.empty())
+                if (hasExplicitSelection)
                 {
                     nlohmann::json selectedJson = nlohmann::json::array();
                     for (std::size_t idx : selectedIndices)
@@ -321,6 +330,11 @@ namespace chapter_cli
                 return 1;
             }
 
+            for (std::size_t i = 0; i < result.chapters.size(); ++i)
+            {
+                result.chapters[i].selected = (selectedIndices.find(i + 1) != selectedIndices.end());
+            }
+
             selectedImages = 0;
             std::cout << "\n--- Chapitres selectionnes (" << selectedIndices.size() << ") ---\n";
             for (std::size_t idx : selectedIndices)
@@ -335,15 +349,15 @@ namespace chapter_cli
                       << "Images    : " << selectedImages << " / " << totalAllImages << '\n';
         }
         else
-                {
-                    std::cout << "\n--- Resume complet ---\n"
-                            << "Chapitres : " << totalChapters << '\n'
-                            << "Images    : " << totalAllImages << '\n'
-                            << "\nPour selectionner des chapitres et calculer leurs images :\n"
-                            << "  mangacv2-cli.exe -ch \"1, 5, 9\"        (chapitres precis)\n"
-                            << "  mangacv2-cli.exe -ch 15^25            (plage de chapitres)\n"
-                            << "  mangacv2-cli.exe -ch \"1, 5, 15^25\"    (combinaison)\n";
-                }
+        {
+            std::cout << "\n--- Resume complet ---\n"
+                      << "Chapitres : " << totalChapters << '\n'
+                      << "Images    : " << totalAllImages << '\n'
+                      << "\nPour selectionner des chapitres et calculer leurs images :\n"
+                      << "  mangacv2-cli.exe -ch \"1, 5, 9\"        (chapitres precis)\n"
+                      << "  mangacv2-cli.exe -ch 15^25            (plage de chapitres)\n"
+                      << "  mangacv2-cli.exe -ch \"1, 5, 15^25\"    (combinaison)\n";
+        }
 
         if (!saveChaptersToJson(result, selectedIndices, selectedImages))
         {

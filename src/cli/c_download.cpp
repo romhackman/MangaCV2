@@ -6,10 +6,15 @@
 #include <filesystem>
 #include <fstream>
 #include <iostream>
+#include <set>
 #include <string>
 #include <vector>
 
 #include <nlohmann/json.hpp>
+
+#include "model.h"
+#include "pipeline.h"
+#include "task.h"
 
 namespace fs = std::filesystem;
 
@@ -58,6 +63,97 @@ namespace download_cli
                 std::cout << "Reponse invalide. Veuillez taper 'y' ou 'n'.\n";
             }
         }
+
+        bool loadScrapeResultFromJson(
+            const nlohmann::json& doc,
+            ScrapeResult& outManga,
+            std::vector<std::string>& outChapterNames,
+            long long& outTargetPages
+        )
+        {
+            outManga = ScrapeResult{};
+            outChapterNames.clear();
+            outTargetPages = 0;
+
+            outManga.source = doc.value("source", "");
+            outManga.identifier = doc.value("identifier", "");
+            outManga.title = doc.value("title", outManga.identifier.empty() ? "Inconnu" : outManga.identifier);
+            outManga.baseImageUrl = doc.value("base_image_url", "");
+
+            std::set<std::size_t> explicitIndices;
+            bool hasExplicitSelection = false;
+            if (doc.contains("selected_chapters") && doc["selected_chapters"].is_array() && !doc["selected_chapters"].empty())
+            {
+                hasExplicitSelection = true;
+                for (const auto& item : doc["selected_chapters"])
+                {
+                    if (item.is_number_integer() || item.is_number_unsigned())
+                    {
+                        const long long idxVal = item.get<long long>();
+                        if (idxVal > 0)
+                        {
+                            explicitIndices.insert(static_cast<std::size_t>(idxVal));
+                        }
+                    }
+                }
+            }
+
+            bool anyChapterSelectedFlag = false;
+            if (doc.contains("chapters") && doc["chapters"].is_array())
+            {
+                std::size_t position = 0;
+                for (const auto& chJson : doc["chapters"])
+                {
+                    ++position;
+                    if (!chJson.is_object())
+                        continue;
+
+                    Chapter ch;
+                    ch.name = chJson.value("name", "");
+                    ch.images = chJson.value("images", 0LL);
+
+                    if (hasExplicitSelection)
+                    {
+                        ch.selected = (explicitIndices.find(position) != explicitIndices.end());
+                    }
+                    else
+                    {
+                        ch.selected = chJson.value("selected", false);
+                    }
+
+                    if (ch.selected)
+                    {
+                        anyChapterSelectedFlag = true;
+                    }
+
+                    if (!ch.name.empty())
+                    {
+                        outManga.chapters.push_back(std::move(ch));
+                    }
+                }
+            }
+
+            // Si aucun chapitre n'est explicitement marque comme selectionne,
+            // tous les chapitres disponibles sont consideres comme selectionnes.
+            if (!anyChapterSelectedFlag && !hasExplicitSelection)
+            {
+                for (auto& ch : outManga.chapters)
+                {
+                    ch.selected = true;
+                }
+            }
+
+            for (const auto& ch : outManga.chapters)
+            {
+                if (ch.selected)
+                {
+                    outChapterNames.push_back(ch.name);
+                    outTargetPages += ch.images;
+                }
+            }
+
+            return !outManga.chapters.empty();
+        }
     }
 
     int run(
@@ -68,8 +164,6 @@ namespace download_cli
         std::atomic<bool>& interrupted
     )
     {
-        (void)interrupted;
-
         // 1. Lecture optionnelle de -o <chemin>
         fs::path destination = launchDir;
         bool hasCustomOutput = false;
@@ -129,24 +223,29 @@ namespace download_cli
             return 1;
         }
 
-        const std::string title = doc.value("title", doc.value("identifier", "Inconnu"));
-        const std::size_t totalChapters = doc.value("chapter_count", std::size_t{0});
-        const long long totalPages = doc.value("total_images", 0LL);
+        ScrapeResult manga;
+        std::vector<std::string> chapterNames;
+        long long computedTargetPages = 0;
 
-        std::size_t targetChapters = totalChapters;
-        long long targetPages = totalPages;
-        std::string chaptersLabel = std::to_string(totalChapters) + " (tous)";
-
-        if (doc.contains("selected_chapters") && doc["selected_chapters"].is_array() && !doc["selected_chapters"].empty())
+        if (!loadScrapeResultFromJson(doc, manga, chapterNames, computedTargetPages))
         {
-            targetChapters = doc.value("selected_chapter_count", doc["selected_chapters"].size());
-            targetPages = doc.value("selected_total_images", totalPages);
-            chaptersLabel = std::to_string(targetChapters) + " / " + std::to_string(totalChapters) + " (selection)";
+            std::cerr << "[Erreur] Aucun chapitre exploitable dans " << kChaptersCachePath << ".\n";
+            return 1;
         }
+
+        const std::size_t totalChapters = manga.chapters.size();
+        const std::size_t targetChapters = chapterNames.size();
+        const long long targetPages = (targetChapters < totalChapters)
+            ? computedTargetPages
+            : doc.value("total_images", computedTargetPages);
+
+        const std::string chaptersLabel = (targetChapters < totalChapters)
+            ? (std::to_string(targetChapters) + " / " + std::to_string(totalChapters) + " (selection)")
+            : (std::to_string(totalChapters) + " (tous)");
 
         // 3. Recapitulatif avant confirmation
         std::cout << "\n=== Recapitulatif du telechargement ===\n"
-                  << "  Nom         : " << title << '\n'
+                  << "  Nom         : " << manga.title << '\n'
                   << "  Chapitres   : " << chaptersLabel << '\n'
                   << "  Pages       : " << targetPages << '\n'
                   << "  Destination : " << destination.string()
@@ -160,11 +259,60 @@ namespace download_cli
             return 0;
         }
 
-        // 5. Simulation (telechargement pas encore implemente)
-        std::cout << "\n[Info] Telechargement confirme pour \"" << title << "\" "
-                  << "(" << targetChapters << " chapitre(s), " << targetPages << " page(s)) "
-                  << "vers \"" << destination.string() << "\".\n"
-                  << "[Info] Le moteur de telechargement n'est pas encore implemente.\n";
+        if (interrupted.load())
+        {
+            std::cout << "\n[Interrompu] Operation annulee.\n";
+            return 1;
+        }
+
+        // 5. Execution du pipeline de telechargement
+        Logger logger;
+        Progress progress;
+        TaskContext ctx{
+            logger,
+            progress,
+            interrupted
+        };
+
+        DownloadOutcome outcome;
+        std::string error;
+
+        const bool ok = pipeline::runDownload(
+            ctx,
+            manga,
+            chapterNames,
+            destination,
+            outcome,
+            error
+        );
+
+        if (!ok)
+        {
+            std::cerr << "\n[Erreur] Echec du telechargement";
+            if (!error.empty())
+            {
+                std::cerr << " : " << error;
+            }
+            std::cerr << ".\n";
+            return 1;
+        }
+
+        std::cout << "\n=== Bilan du telechargement ===\n"
+                  << "  PDF crees : " << outcome.pdfCount << '\n'
+                  << "  Copies    : " << outcome.copied << '\n';
+
+        if (!outcome.missing.empty())
+        {
+            std::cout << "  Manquants : ";
+            for (std::size_t i = 0; i < outcome.missing.size(); ++i)
+            {
+                if (i > 0)
+                    std::cout << ", ";
+                std::cout << outcome.missing[i];
+            }
+            std::cout << '\n';
+        }
+        std::cout << "===============================\n";
 
         return 0;
     }
