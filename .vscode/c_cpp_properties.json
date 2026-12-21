@@ -1,7 +1,7 @@
 {
     "configurations": [
         {
-            "name": "AriaOS",
+            "name": "MangeCV2",
             "includePath": [
                 "${workspaceFolder}/include",
             ]
