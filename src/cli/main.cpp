@@ -105,7 +105,7 @@ int main(int argc, char* argv[])
         const std::string_view arg(argv[i]);
         if (arg == "-v" || arg == "--version")
         {
-            std::cout << "mangacv2-cli " << cfg::APP_VERSION << '\n';
+            std::cout << "mangacv2-cli " << cfg::CLI_VERSION << '\n';
             return 0;
         }
     }
