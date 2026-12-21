@@ -138,7 +138,7 @@ namespace search_cli
 
             if (!results.empty())
             {
-                std::cout << "\nPour choisir un resultat, executez :\n"
+                std::cout << "\nPour choisir un resultat et lancer la recherche des chapitres :\n"
                           << "  mangacv2-cli.exe -sl <chiffre>  (ex: mangacv2-cli.exe -sl 1)\n";
             }
         }

@@ -18,17 +18,25 @@ namespace cli
     {
         const char* name = (progName && *progName)
             ? progName
-            : "programme";
+            : "mangacv2-cli.exe";
 
         std::cout
             << "Usage : " << name << " [option]\n\n"
             << "Options :\n"
-            << "  -r                  Resout le domaine courant et met a jour la configuration.\n"
-            << "  -d                  Affiche le contenu de data/domaine.json.\n"
-            << "  -sitemap            Construit la base sitemap et affiche les statistiques.\n"
-            << "  -f <nom>            Recherche en ligne un anime par nom.\n"
-            << "  -f -local <nom>     Recherche dans l'index local un anime par nom.\n"
-            << "  -sl <chiffre>       Selectionne un resultat par son numero.\n"
-            << "  -h, --help          Affiche cette aide et quitte.\n";
+            << "  -r                        Resout le domaine courant et met a jour la configuration.\n"
+            << "  -d                        Affiche le contenu de data/domaine.json.\n"
+            << "  -sitemap                  Construit la base sitemap et affiche les statistiques.\n"
+            << "\n"
+            << "Recherche de mangas et chapitres :\n"
+            << "  -f <nom>                  Recherche en ligne un manga par nom.\n"
+            << "  -f -local <nom>           Recherche dans l'index local un manga par nom.\n"
+            << "  -sl <chiffre>             Selectionne un resultat et recherche ses chapitres.\n"
+            << "  -ch                       Affiche tous les chapitres et le total d'images.\n"
+            << "  -ch \"1, 5, 9\"             Selectionne des chapitres precis et calcule leurs images.\n"
+            << "  -ch 15^25                 Selectionne les chapitres de 15 a 25 et calcule leurs images.\n"
+            << "  -ch \"1, 5, 15^25\"         Combine chapitres precis et plage de chapitres.\n"
+            << "\n"
+            << "Aide :\n"
+            << "  -h, --help                Affiche cette aide et quitte.\n";
     }
 }

@@ -99,6 +99,7 @@ set(CLI_SOURCES
     src/cli/c_domain.cpp
     src/cli/c_sitemap.cpp
     src/cli/c_search.cpp
+    src/cli/c_chapter.cpp
     ${CORE_SOURCES}
 )
 

@@ -11,6 +11,7 @@
 #include <unistd.h>
 #endif
 
+#include "c_chapter.h"
 #include "c_domain.h"
 #include "c_help.h"
 #include "c_search.h"
@@ -135,14 +136,38 @@ int main(int argc, char* argv[])
     }
 
     // ======================================================
-    // COMMANDE -sl <chiffre>
+    // COMMANDE -sl <chiffre> (selection + recherche chapitres)
     // ======================================================
 
     for (int i = 1; i < argc; ++i)
     {
         if (std::string(argv[i]) == "-sl")
         {
-            return search_cli::selectResult(argc, argv, i);
+            const int status = search_cli::selectResult(argc, argv, i);
+            if (status != 0)
+            {
+                return status;
+            }
+            return chapter_cli::run(g_interrupted);
+        }
+    }
+
+    // ======================================================
+    // COMMANDE -ch [1, 5, 9 | 15;25]
+    // ======================================================
+
+    for (int i = 1; i < argc; ++i)
+    {
+        if (std::string(argv[i]) == "-ch")
+        {
+            std::string selectionSpec;
+            for (int j = i + 1; j < argc; ++j)
+            {
+                if (!selectionSpec.empty())
+                    selectionSpec += ',';
+                selectionSpec += argv[j];
+            }
+            return chapter_cli::run(g_interrupted, selectionSpec);
         }
     }
 
