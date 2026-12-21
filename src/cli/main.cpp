@@ -1,13 +1,10 @@
 
 #include <atomic>
-#include <chrono>
 #include <csignal>
-#include <iostream>
-#include <sstream>
-#include <string>
-#include <thread>
-#include <vector>
 #include <filesystem>
+#include <iostream>
+#include <string>
+#include <vector>
 
 #ifdef _WIN32
 #include <windows.h>
@@ -15,8 +12,9 @@
 #include <unistd.h>
 #endif
 
-#include "domain.h"
-#include "task.h"
+#include "c_domain.h"
+#include "c_help.h"
+#include "c_sitemap.h"
 
 namespace fs = std::filesystem;
 
@@ -49,7 +47,6 @@ namespace
             fs::path exePath(
                 std::wstring(buffer.data(), length)
             );
-
 #else
             std::vector<char> buffer(4096);
 
@@ -83,44 +80,6 @@ namespace
             return false;
         }
     }
-
-    std::vector<std::string> splitLines(const std::string& text)
-    {
-        std::vector<std::string> lines;
-        std::istringstream iss(text);
-        std::string line;
-
-        while (std::getline(iss, line))
-        {
-            if (!line.empty() && line.back() == '\r')
-                line.pop_back();
-
-            lines.push_back(line);
-        }
-
-        return lines;
-    }
-
-    void printNewLogs(const Logger& logger, size_t& printedCount)
-    {
-        const std::vector<std::string> allLines =
-            splitLines(logger.full());
-
-        for (size_t i = printedCount; i < allLines.size(); ++i)
-        {
-            std::cout << allLines[i] << '\n';
-        }
-
-        printedCount = allLines.size();
-        std::cout.flush();
-    }
-
-    void printUsage(const char* progName)
-    {
-        std::cerr
-            << "Usage : " << (progName ? progName : "programme") << " -r\n"
-            << "  -r    Resout le domaine courant et met a jour la configuration.\n";
-    }
 }
 
 // ==========================================================
@@ -129,12 +88,47 @@ namespace
 
 int main(int argc, char* argv[])
 {
+    // Gestion prioritaire de -h / --help
+    for (int i = 1; i < argc; ++i)
+    {
+        if (cli::isHelpFlag(argv[i]))
+        {
+            cli::printHelp(argc > 0 ? argv[0] : nullptr);
+            return 0;
+        }
+    }
+
     // Se positionne dans le dossier du .exe
     if (!setExeDirectory())
     {
         std::cerr
             << "[Erreur] Impossible de trouver le dossier de l'executable.\n";
+
         return 1;
+    }
+
+    // Gestion de CTRL+C
+    std::signal(SIGINT, handleSigint);
+
+    // ======================================================
+    // COMMANDE -sitemap
+    // ======================================================
+
+    for (int i = 1; i < argc; ++i)
+    {
+        if (std::string(argv[i]) == "-sitemap")
+        {
+            return sitemap_cli::run(g_interrupted);
+        }
+    }
+
+    // Lecture des options -r et -d
+    const domaine_cli::Options opts = domaine_cli::parseArgs(argc, argv);
+
+    // Affichage du JSON (prioritaire sur -r)
+    if (opts.domain)
+    {
+        return domaine_cli::printDomainJson() ? 0 : 1;
     }
 
     // Affiche le dossier de travail
@@ -142,97 +136,12 @@ int main(int argc, char* argv[])
               << fs::current_path().string()
               << "\n\n";
 
-    // Lecture des arguments
-    bool resolveFlag = false;
-
-    for (int i = 1; i < argc; ++i)
+    // Verification des arguments
+    if (!opts.resolve)
     {
-        std::string arg = argv[i];
-
-        if (arg == "-r")
-            resolveFlag = true;
-    }
-
-    if (!resolveFlag)
-    {
-        printUsage(argc > 0 ? argv[0] : nullptr);
+        cli::printHelp(argc > 0 ? argv[0] : nullptr);
         return 1;
     }
 
-    // Gestion de CTRL+C
-    std::signal(SIGINT, handleSigint);
-
-    Task task;
-    std::string resolvedExt;
-    bool cancelledBySignal = false;
-
-    // Demarrage de la resolution
-    task.start([&resolvedExt](TaskContext& ctx, std::string& error) -> bool
-    {
-        if (ctx.cancelled())
-        {
-            error = "Operation annulee.";
-            return false;
-        }
-
-        return domain::resolve(ctx, resolvedExt, error);
-    });
-
-    size_t printedCount = 0;
-
-    // Affichage des logs pendant l'execution
-    while (task.busy())
-    {
-        if (g_interrupted.load() && !cancelledBySignal)
-        {
-            cancelledBySignal = true;
-
-            std::cout << "\nAnnulation demandee...\n";
-
-            task.cancel();
-            break;
-        }
-
-        printNewLogs(task.log(), printedCount);
-
-        std::this_thread::sleep_for(
-            std::chrono::milliseconds(50)
-        );
-    }
-
-    // Attend la fin du thread
-    while (task.busy())
-    {
-        std::this_thread::sleep_for(
-            std::chrono::milliseconds(20)
-        );
-    }
-
-    // Recupere le resultat final
-    task.poll();
-
-    printNewLogs(task.log(), printedCount);
-
-    // Gestion des erreurs
-    if (!task.succeeded())
-    {
-        std::cerr
-            << "[Erreur] "
-            << (task.error().empty()
-                ? "Echec de la resolution du domaine."
-                : task.error())
-            << '\n';
-
-        return 1;
-    }
-
-    // Resultat
-    std::cout
-        << "[OK] Extension : "
-        << resolvedExt
-        << " ("
-        << domain::baseUrl()
-        << ")\n";
-
-    return 0;
+    return domaine_cli::runResolve(g_interrupted);
 }
