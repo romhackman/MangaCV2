@@ -134,6 +134,18 @@ int main(int argc, char* argv[])
         }
     }
 
+    // ======================================================
+    // COMMANDE -sl <chiffre>
+    // ======================================================
+
+    for (int i = 1; i < argc; ++i)
+    {
+        if (std::string(argv[i]) == "-sl")
+        {
+            return search_cli::selectResult(argc, argv, i);
+        }
+    }
+
     // Lecture des options -r et -d
     const domaine_cli::Options opts = domaine_cli::parseArgs(argc, argv);
 

@@ -28,6 +28,7 @@ namespace cli
             << "  -sitemap            Construit la base sitemap et affiche les statistiques.\n"
             << "  -f <nom>            Recherche en ligne un anime par nom.\n"
             << "  -f -local <nom>     Recherche dans l'index local un anime par nom.\n"
+            << "  -sl <chiffre>       Selectionne un resultat par son numero.\n"
             << "  -h, --help          Affiche cette aide et quitte.\n";
     }
 }
