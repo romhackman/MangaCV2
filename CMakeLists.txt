@@ -54,26 +54,29 @@ endif()
 
 # ---- sources ----
 set(SOURCES
-    src/main.cpp
-    src/app.cpp
-    src/gfx.cpp
-    src/platform.cpp
-    src/task.cpp
-    src/http.cpp
-    src/utils.cpp
-    src/settings.cpp
-    src/storage.cpp
-    src/domain.cpp
-    src/sitemap.cpp
-    src/search.cpp
-    src/scraper.cpp
-    src/downloader.cpp
-    src/pdf_builder.cpp
-    src/pipeline.cpp
-    src/screens.cpp
-    src/screen_home.cpp
-    src/screen_search.cpp
-    src/screen_progress.cpp
+    # Application
+    src/app/main.cpp
+    src/app/app.cpp
+    src/app/gfx.cpp
+    src/app/platform.cpp
+    src/app/task.cpp
+    src/app/utils.cpp
+    src/app/settings.cpp
+    src/app/screens.cpp
+    src/app/screen_home.cpp
+    src/app/screen_search.cpp
+    src/app/screen_progress.cpp
+
+    # Core
+    src/core/http.cpp
+    src/core/storage.cpp
+    src/core/domain.cpp
+    src/core/sitemap.cpp
+    src/core/search.cpp
+    src/core/scraper.cpp
+    src/core/downloader.cpp
+    src/core/pdf_builder.cpp
+    src/core/pipeline.cpp
 )
 
 # Icone Windows (facultative : resources/app.ico + resources/app.rc)

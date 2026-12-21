@@ -37,13 +37,18 @@ L’application actuelle est un seul exécutable. Les anciens programmes autonom
 ```text
 MangaCV2/
 ├── CMakeLists.txt / Makefile
-├── include/       API et structures C++
-├── src/           implémentation de l’application
-├── workers/       anciennes versions autonomes (référence historique)
-├── resources/     icône, logo et icônes SVG
-├── data/font/     police de l’interface
-├── doc/           documentation détaillée par fichier
-└── dist/          exécutable compilé (généré)
+├── include/           API et structures C++
+├── src/
+│   ├── app/            Interface graphique et gestion de l’application
+│   └── core/           Logique métier, réseau et traitement des mangas
+├── workers/            Anciennes versions autonomes (référence historique)
+├── resources/          Icône, logo et icônes SVG
+├── data/
+│   └── font/           Police de l’interface
+├── doc/
+│   ├── app/             Documentation des modules applicatifs
+│   └── core/            Documentation des modules métier
+└── dist/               Exécutable compilé (généré)
 ```
 
 Principaux modules : `app` orchestre les écrans et les tâches; `screens`/`screen_*` affichent l’interface; `http` gère libcurl; `domain`, `sitemap`, `search` et `scraper` gèrent la recherche et les données Anime-Sama; `downloader`, `pdf_builder` et `pipeline` produisent les PDF; `storage` gère cache et bibliothèque; `task` gère threads, progression et logs.

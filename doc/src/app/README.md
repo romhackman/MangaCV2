@@ -1,23 +1,15 @@
-# Sources C++ actives
+# Sources app C++ actives
 
 
 - [`app.md`](app.md)
-- [`domain.md`](domain.md)
-- [`downloader.md`](downloader.md)
 - [`gfx.md`](gfx.md)
-- [`http.md`](http.md)
 - [`main.md`](main.md)
-- [`pdf_builder.md`](pdf_builder.md)
-- [`pipeline.md`](pipeline.md)
 - [`platform.md`](platform.md)
 - [`scraper.md`](scraper.md)
 - [`screen_home.md`](screen_home.md)
 - [`screen_progress.md`](screen_progress.md)
 - [`screen_search.md`](screen_search.md)
 - [`screens.md`](screens.md)
-- [`search.md`](search.md)
 - [`settings.md`](settings.md)
-- [`sitemap.md`](sitemap.md)
-- [`storage.md`](storage.md)
 - [`task.md`](task.md)
 - [`utils.md`](utils.md)
