@@ -36,6 +36,10 @@ namespace cli
             << "  -ch 15^25                 Selectionne les chapitres de 15 a 25 et calcule leurs images.\n"
             << "  -ch \"1, 5, 15^25\"         Combine chapitres precis et plage de chapitres.\n"
             << "\n"
+            << "Telechargement :\n"
+            << "  -dc                       Prepare le telechargement (destination : dossier courant).\n"
+            << "  -dc -o <chemin>           Prepare le telechargement vers un dossier de destination.\n"
+            << "\n"
             << "Aide :\n"
             << "  -h, --help                Affiche cette aide et quitte.\n";
     }

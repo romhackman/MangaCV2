@@ -13,6 +13,7 @@
 
 #include "c_chapter.h"
 #include "c_domain.h"
+#include "c_download.h"
 #include "c_help.h"
 #include "c_search.h"
 #include "c_sitemap.h"
@@ -99,6 +100,17 @@ int main(int argc, char* argv[])
         }
     }
 
+    // Sauvegarde le dossier depuis lequel la commande a ete lancee
+    fs::path launchDirectory;
+    try
+    {
+        launchDirectory = fs::current_path();
+    }
+    catch (...)
+    {
+        launchDirectory.clear();
+    }
+
     // Se positionne dans le dossier du .exe
     if (!setExeDirectory())
     {
@@ -106,6 +118,11 @@ int main(int argc, char* argv[])
             << "[Erreur] Impossible de trouver le dossier de l'executable.\n";
 
         return 1;
+    }
+
+    if (launchDirectory.empty())
+    {
+        launchDirectory = fs::current_path();
     }
 
     // Gestion de CTRL+C
@@ -153,7 +170,7 @@ int main(int argc, char* argv[])
     }
 
     // ======================================================
-    // COMMANDE -ch [1, 5, 9 | 15;25]
+    // COMMANDE -ch [1, 5, 9 | 15^25]
     // ======================================================
 
     for (int i = 1; i < argc; ++i)
@@ -168,6 +185,18 @@ int main(int argc, char* argv[])
                 selectionSpec += argv[j];
             }
             return chapter_cli::run(g_interrupted, selectionSpec);
+        }
+    }
+
+    // ======================================================
+    // COMMANDE -dc [-o <destination>]
+    // ======================================================
+
+    for (int i = 1; i < argc; ++i)
+    {
+        if (std::string(argv[i]) == "-dc")
+        {
+            return download_cli::run(argc, argv, i, launchDirectory, g_interrupted);
         }
     }
 
