@@ -1,4 +1,3 @@
-
 #include "c_help.h"
 
 #include <iostream>
@@ -24,9 +23,11 @@ namespace cli
         std::cout
             << "Usage : " << name << " [option]\n\n"
             << "Options :\n"
-            << "  -r          Resout le domaine courant et met a jour la configuration.\n"
-            << "  -d          Affiche le contenu de data/domaine.json.\n"
-            << "  -sitemap    Construit la base sitemap et affiche les statistiques.\n"
-            << "  -h, --help  Affiche cette aide et quitte.\n";
+            << "  -r                  Resout le domaine courant et met a jour la configuration.\n"
+            << "  -d                  Affiche le contenu de data/domaine.json.\n"
+            << "  -sitemap            Construit la base sitemap et affiche les statistiques.\n"
+            << "  -f <nom>            Recherche en ligne un anime par nom.\n"
+            << "  -f -local <nom>     Recherche dans l'index local un anime par nom.\n"
+            << "  -h, --help          Affiche cette aide et quitte.\n";
     }
 }

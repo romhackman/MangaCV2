@@ -98,6 +98,7 @@ set(CLI_SOURCES
     src/cli/c_help.cpp
     src/cli/c_domain.cpp
     src/cli/c_sitemap.cpp
+    src/cli/c_search.cpp
     ${CORE_SOURCES}
 )
 

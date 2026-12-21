@@ -1,4 +1,3 @@
-
 #include <atomic>
 #include <csignal>
 #include <filesystem>
@@ -14,6 +13,7 @@
 
 #include "c_domain.h"
 #include "c_help.h"
+#include "c_search.h"
 #include "c_sitemap.h"
 
 namespace fs = std::filesystem;
@@ -119,6 +119,18 @@ int main(int argc, char* argv[])
         if (std::string(argv[i]) == "-sitemap")
         {
             return sitemap_cli::run(g_interrupted);
+        }
+    }
+
+    // ======================================================
+    // COMMANDES -f <nom> et -f -local <nom>
+    // ======================================================
+
+    for (int i = 1; i < argc; ++i)
+    {
+        if (std::string(argv[i]) == "-f")
+        {
+            return search_cli::run(argc, argv, i, g_interrupted);
         }
     }
 
