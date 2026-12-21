@@ -136,7 +136,6 @@ Le dossier [`doc/`](doc/README.md) contient une fiche par fichier du projet :
 
 - [`doc/src/`](doc/src/README.md) : rôle et fonctionnement de chaque implémentation `.cpp`.
 - [`doc/include/`](doc/include/README.md) : API, types et dépendances de chaque en-tête `.h`.
-- [`doc/workers/`](doc/workers/README.md) : explication des anciens workers et correspondance avec les modules actuels.
 
 Les fiches expliquent les liens entre fichiers sans recopier l’intégralité du code source.
 
