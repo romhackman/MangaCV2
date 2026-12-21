@@ -8,23 +8,24 @@
 namespace layout
 {
     // ---- communs ----
-    inline constexpr SDL_Rect QUIT    = { 850, 640, 110,  40 };
-    inline constexpr SDL_Rect BACK    = {  40, 640, 180,  40 };
-    inline constexpr SDL_Rect PRIMARY = { 560, 640, 270,  40 };
+    inline constexpr SDL_Rect QUIT      = { 850, 640, 110, 40 };
+    inline constexpr SDL_Rect BACK      = {  40, 640, 180, 40 };
+    inline constexpr SDL_Rect HOME_BTN  = {  40, 620,  60, 60 };
+    inline constexpr SDL_Rect PRIMARY   = { 560, 640, 270, 40 };
 
     // ---- accueil ----
-    inline constexpr SDL_Rect SETTINGS_BTN = { 820,  20, 140,  40 };
+    inline constexpr SDL_Rect SETTINGS_BTN = { 910, 20, 50, 50 };
     inline constexpr SDL_Rect FOLDER_LST   = {  40, 130, 290, 490 };
     inline constexpr SDL_Rect PDF_LST      = { 345, 130, 370, 490 };
     inline constexpr SDL_Rect START_BTN    = { 735, 130, 225,  60 };
     inline constexpr int      LIB_ROW_H    = 44;
 
-    // ---- parametres ----
-    inline constexpr SDL_Rect DEST_BOX   = {  40, 150, 700,  50 };
-    inline constexpr SDL_Rect DEST_BTN   = { 760, 150, 200,  50 };
-    inline constexpr SDL_Rect OPEN_CHECK = {  40, 225,  30,  30 };
-    inline constexpr SDL_Rect BASE_BTN   = {  40, 340, 300,  45 };
-    inline constexpr SDL_Rect CACHE_BTN  = {  40, 450, 300,  45 };
+// ---- parametres ----
+    inline constexpr SDL_Rect DEST_BOX   = {  40, 150, 700, 50 };
+    inline constexpr SDL_Rect DEST_BTN   = { 748, 157,  36, 36 };
+    inline constexpr SDL_Rect OPEN_CHECK = {  40, 225,  30, 30 };
+    inline constexpr SDL_Rect BASE_BTN   = { 213, 290,  44, 44 };
+    inline constexpr SDL_Rect CACHE_BTN  = { 103, 400,  44, 44 };
 
     // ---- recherche ----
     inline constexpr SDL_Rect MODE_DIRECT  = {  40,  78, 270,  30 };

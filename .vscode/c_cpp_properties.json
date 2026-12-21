@@ -1,0 +1,11 @@
+{
+    "configurations": [
+        {
+            "name": "AriaOS",
+            "includePath": [
+                "${workspaceFolder}/include",
+            ]
+        }
+    ],
+    "version": 4
+}

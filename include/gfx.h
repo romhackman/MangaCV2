@@ -39,4 +39,11 @@ namespace gfx
     void logBox(const std::vector<std::string>& lines, int x, int y, int w, int rows);
     void scrollbar(const SDL_Rect& area, int contentH, int offset);
     int  clampScroll(int offset, int contentH, int viewH);
+    void drawSvg(const std::string& path, const SDL_Rect& rect);
+
+    void drawSvgRotated(
+        const std::string& path,
+        const SDL_Rect& rect,
+        double angle
+    );
 }
