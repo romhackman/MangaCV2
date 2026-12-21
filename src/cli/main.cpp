@@ -3,6 +3,7 @@
 #include <filesystem>
 #include <iostream>
 #include <string>
+#include <string_view>
 #include <vector>
 
 #ifdef _WIN32
@@ -11,6 +12,7 @@
 #include <unistd.h>
 #endif
 
+#include "config.h"
 #include "c_chapter.h"
 #include "c_domain.h"
 #include "c_download.h"
@@ -90,12 +92,19 @@ namespace
 
 int main(int argc, char* argv[])
 {
-    // Gestion prioritaire de -h / --help
+    // Gestion prioritaire de -h / --help et -v / --version
     for (int i = 1; i < argc; ++i)
     {
         if (cli::isHelpFlag(argv[i]))
         {
             cli::printHelp(argc > 0 ? argv[0] : nullptr);
+            return 0;
+        }
+
+        const std::string_view arg(argv[i]);
+        if (arg == "-v" || arg == "--version")
+        {
+            std::cout << "mangacv2-cli " << cfg::CLI_VERSION << '\n';
             return 0;
         }
     }

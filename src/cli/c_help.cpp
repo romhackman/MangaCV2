@@ -41,6 +41,7 @@ namespace cli
             << "  -dc -o <chemin>           Prepare le telechargement vers un dossier de destination.\n"
             << "\n"
             << "Aide :\n"
+            << "  -v, --version             Affiche la version du CLI et quitte.\n"
             << "  -h, --help                Affiche cette aide et quitte.\n";
     }
 }
