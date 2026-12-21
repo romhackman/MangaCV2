@@ -2,111 +2,139 @@
 
 ![MangaCV2 Logo](https://github.com/romhackman/MangaCV2/blob/main/resources/logo_app.png?raw=true)
 
-![Platform](https://img.shields.io/badge/platform-Windows-0078D6)
-![C++17](https://img.shields.io/badge/C%2B%2B-17-00599C?logo=cplusplus)
-![SDL2](https://img.shields.io/badge/GUI-SDL2-2E2E2E)
-![License](https://img.shields.io/badge/license-MIT-green)
-![Version](https://img.shields.io/badge/version-v0.1.1-blue)
+![Platform](https://img.shields.io/badge/platform-Windows-0078D6) ![C++17](https://img.shields.io/badge/C%2B%2B-17-00599C?logo=cplusplus) ![SDL2](https://img.shields.io/badge/GUI-SDL2-2E2E2E) ![License](https://img.shields.io/badge/license-MIT-green)
 
-Application Windows en C++ (interface SDL2) pour rechercher un manga, choisir ses chapitres, télécharger les images et créer un PDF par chapitre.
+**MangaCV2** est une application Windows en C++17 avec interface SDL2. Elle permet de rechercher un manga sur Anime-Sama ou dans un index local, de choisir un scan et des chapitres, de télécharger les images et de générer un PDF par chapitre.
 
-> **Version :** v0.2.1 — un nouveau systeme pour trouver le nom de domaine de anime-sama.
----
+> Version du projet documenté : **0.2.3** (le numéro de version affiché dans les sources peut évoluer séparément).
 
-## 1. Fonctionnement
+## Sommaire
 
-Il n'y a plus qu'**un seul programme** : `MangaCV2.exe`. Les anciens `domaine.exe`, `preprocess.exe`, `scraper.exe`, `search.exe`, `download.exe` et `pdf.exe` sont devenus des modules internes qui tournent dans un thread, sans fenêtre de terminal.
+- [Fonctionnalités](#fonctionnalités)
+- [Architecture](#architecture)
+- [Prérequis](#prérequis)
+- [Compilation](#compilation)
+- [Lancement et utilisation](#lancement-et-utilisation)
+- [Fichiers et données](#fichiers-et-données)
+- [Dépannage](#dépannage)
+- [Documentation technique](#documentation-technique)
+- [Respect des droits](#respect-des-droits)
 
-Parcours habituel :
+## Fonctionnalités
 
-`Accueil → Recherche → Chapitres → Téléchargement / PDF / copie → Terminé`
+- Recherche directe sur Anime-Sama ou recherche dans un index local créé à partir du sitemap.
+- Choix d’une fiche puis d’un scan (VF, VOSTFR, etc. selon les données disponibles).
+- Récupération et sélection des chapitres.
+- Téléchargement des images, création d’un PDF par chapitre et copie vers la bibliothèque choisie.
+- Interface SDL2 avec pages Accueil, Paramètres, Recherche, Chapitres et Progression.
+- Exécution des opérations longues dans un thread avec journal, progression et annulation.
+- Gestion du cache et ouverture des PDF/dossiers depuis l’accueil.
 
-(La préparation de la base n'a lieu que si tu choisis la recherche « Sitemap (base locale) » sans base existante.)
+## Architecture
 
-**Terminal :** double-clic = aucune console. Si tu lances `MangaCV2.exe` depuis cmd, PowerShell ou MSYS2, le journal s'affiche dans ce terminal.
-
-### Écrans
-
-- **Accueil** : le dossier de destination s'affiche en petit en haut ; le bouton **Paramètres** est en haut à droite. À gauche, les dossiers présents dans la destination ; un clic sur un dossier affiche ses PDF au centre ; un clic sur un PDF l'ouvre dans le navigateur par défaut. À droite, le bouton **Rechercher un manga**.
-- **Paramètres** : dossier de destination, ouverture du dossier à la fin, mise à jour de la base de recherche, taille du cache et bouton pour le vider (deux clics pour confirmer).
-- **Recherche** : deux sources exclusives, **Anime-Sama (direct)** ou **Sitemap (base locale)**.
-
-## 2. Installation et compilation
-
-### Prérequis (MSYS2 UCRT64)
-
-```bash
-pacman -S mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-cmake mingw-w64-ucrt-x86_64-ninja \
-          mingw-w64-ucrt-x86_64-pkgconf mingw-w64-ucrt-x86_64-SDL2 mingw-w64-ucrt-x86_64-SDL2_ttf \
-          mingw-w64-ucrt-x86_64-curl mingw-w64-ucrt-x86_64-libharu mingw-w64-ucrt-x86_64-nlohmann-json
-```
-
-### Compiler
-
-Dans le terminal **MSYS2 UCRT64**, à la racine du projet :
-
-```bash
-make check      # vérifie les outils
-make            # compile -> dist/MangaCV2.exe
-make static     # variante sans DLL (nécessite les bibliothèques statiques)
-```
-
-Sans `make` : `cmake -S . -B build -G Ninja && cmake --build build`.
-
-Après la compilation :
-
-1. Si tu as compilé en mode normal, les DLL de `/ucrt64/bin` (SDL2, SDL2_ttf, libcurl, libharu et leurs dépendances) doivent être à côté de l'exe ou dans le `PATH`.
-2. La police `yoruka.ttf` va dans `dist/data/font/`. Si elle est absente, Segoe UI / Arial de Windows est utilisée.
-3. `cacert.pem` à côté de l'exe est facultatif.
-4. Une icône est ajoutée si `resources/app.ico` et `resources/app.rc` existent.
-
-## 3. Utilisation
-
-1. Lance `MangaCV2.exe`.
-2. (Facultatif) **Paramètres** → change le dossier de destination.
-3. Clique sur **Rechercher un manga**, saisis un titre, choisis un résultat (puis un scan : VF, VOSTFR…).
-4. Coche les chapitres et clique sur **Télécharger**.
-5. Les PDF sont copiés dans `<destination>/<manga>/Chapter N.pdf`, puis visibles sur l'accueil.
-
-## 4. Architecture du code
+L’application actuelle est un seul exécutable. Les anciens programmes autonomes (`domaine`, `preprocess`, `search`, `scraper`, `download`, `pdf`) ont été intégrés comme modules internes.
 
 ```text
 MangaCV2/
-├── CMakeLists.txt  Makefile  README.md
-├── include/                 en-têtes (.h)
-├── src/                     implémentations (.cpp)
-├── resources/               app.ico + app.rc (facultatif)
-└── dist/                    sortie : MangaCV2.exe
+├── CMakeLists.txt / Makefile
+├── include/       API et structures C++
+├── src/           implémentation de l’application
+├── workers/       anciennes versions autonomes (référence historique)
+├── resources/     icône, logo et icônes SVG
+├── data/font/     police de l’interface
+├── doc/           documentation détaillée par fichier
+└── dist/          exécutable compilé (généré)
 ```
 
-| Module | Rôle |
+Principaux modules : `app` orchestre les écrans et les tâches; `screens`/`screen_*` affichent l’interface; `http` gère libcurl; `domain`, `sitemap`, `search` et `scraper` gèrent la recherche et les données Anime-Sama; `downloader`, `pdf_builder` et `pipeline` produisent les PDF; `storage` gère cache et bibliothèque; `task` gère threads, progression et logs.
+
+## Prérequis
+
+Compilation recommandée sous **MSYS2 UCRT64** avec CMake/Ninja ou Make. Installer les paquets :
+
+```bash
+pacman -S mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-cmake mingw-w64-ucrt-x86_64-ninja \
+          mingw-w64-ucrt-x86_64-make mingw-w64-ucrt-x86_64-pkgconf \
+          mingw-w64-ucrt-x86_64-SDL2 mingw-w64-ucrt-x86_64-SDL2_ttf \
+          mingw-w64-ucrt-x86_64-curl mingw-w64-ucrt-x86_64-libharu \
+          mingw-w64-ucrt-x86_64-nlohmann-json
+```
+
+Le projet requiert notamment SDL2, SDL2_ttf, libcurl, libharu et nlohmann/json. Le compilateur doit prendre en charge C++17.
+
+## Compilation
+
+Depuis le terminal **MSYS2 UCRT64**, à la racine du dépôt :
+
+```bash
+make check
+make
+```
+
+La cible produit `dist/MangaCV2.exe`. Pour compiler directement avec CMake/Ninja :
+
+```bash
+cmake -S . -B build -G Ninja
+cmake --build build
+```
+
+Une variante statique est disponible avec `make static` si les bibliothèques statiques nécessaires sont installées.
+
+### Après compilation
+
+- En compilation dynamique, les DLL requises (SDL2, SDL2_ttf, libcurl, libharu et dépendances) doivent être accessibles à côté de l’exécutable ou dans `PATH`.
+- Placer `yoruka.ttf` dans `dist/data/font/`. Si elle manque, l’application peut utiliser une police système de repli.
+- `cacert.pem` à côté de l’exécutable est facultatif selon la configuration TLS de libcurl.
+- Les ressources `resources/app.ico` et `resources/app.rc` servent à intégrer l’icône Windows lorsqu’elles sont présentes.
+
+## Lancement et utilisation
+
+1. Démarrer `dist/MangaCV2.exe`. Un double-clic ne doit pas ouvrir de console; lancé depuis un terminal, le programme peut y afficher ses logs.
+2. Dans **Paramètres**, choisir si nécessaire le dossier de destination et l’option d’ouverture après traitement.
+3. Depuis l’accueil, cliquer sur **Rechercher un manga**.
+4. Choisir le mode **Anime-Sama (direct)** ou **Sitemap (base locale)**, saisir le titre puis sélectionner le résultat et le scan.
+5. Sélectionner les chapitres souhaités et lancer le téléchargement.
+6. Les PDF produits sont copiés dans un dossier portant le nom du manga, dans le répertoire de destination. Ils sont ensuite visibles depuis l’accueil.
+
+## Fichiers et données
+
+Les chemins sont relatifs au dossier de l’exécutable :
+
+| Fichier/dossier | Description |
 |---|---|
-| `main` | fenêtre SDL2, boucle d'événements |
-| `app` | état global, enchaînement des écrans, lancement des tâches |
-| `screens`, `screen_home`, `screen_search`, `screen_progress` | affichage et clics par écran |
-| `gfx`, `layout`, `config` | dessin, positions, couleurs et constantes |
-| `task` | thread d'arrière-plan + journal + progression + annulation |
-| `http` | libcurl (connexion réutilisée, annulation) |
-| `domain` | domaine courant du site (ex-`domaine.exe`) |
-| `sitemap` | base de recherche locale (ex-`preprocess.exe`) |
-| `search` | recherche directe et locale (ex-`search.exe`) |
-| `scraper` | liste des chapitres (ex-`scraper.exe`) |
-| `downloader` | téléchargement des images (ex-`download.exe`) |
-| `pdf_builder` | images → PDF avec libharu (ex-`pdf.exe`) |
-| `pipeline` | téléchargement → PDF → copie |
-| `storage`, `settings`, `platform`, `utils`, `model` | fichiers/cache, réglages, API Windows, texte, structures |
+| `settings.json` | Paramètres utilisateur. |
+| `data/domaine.json` | Domaine Anime-Sama détecté. |
+| `data/heritage.json` | Index local de recherche construit depuis le sitemap. |
+| `last_run.log` | Journal de la dernière exécution. |
+| `temp/` | Images téléchargées avant création des PDF. |
+| `scan/` | PDF de travail avant copie finale. |
+| `data/temp/` | Cache temporaire auxiliaire. |
+| `data/font/yoruka.ttf` | Police de l’interface. |
 
-Fichiers créés à côté de l'exe : `settings.json`, `data/domaine.json`, `data/heritage.json`, `last_run.log`, et temporairement `temp/` et `scan/`. L'ancien passage par `result.json`, `search.json` et `status.json` n'existe plus (les données restent en mémoire).
+Le nettoyage du cache est conçu pour conserver la police et l’index local.
 
-## 5. Dépannage
+## Dépannage
 
-| Symptôme | Vérifications |
+| Problème | Vérifications |
 |---|---|
-| `libharu introuvable` | `pacman -S mingw-w64-ucrt-x86_64-libharu` |
-| DLL manquante au lancement | Copie-la à côté de l'exe, ajoute `/ucrt64/bin` au `PATH`, ou utilise `make static`. |
-| Recherche directe sans résultat | Vérifie ta connexion ; le message d'erreur s'affiche sous la barre de recherche. |
-| Aucun PDF créé | Consulte `last_run.log`. Les images WebP ou illisibles sont ignorées. |
-| Pas de logs | Lance l'exe depuis un terminal (`./dist/MangaCV2.exe`). |
-| La base ne contient pas un manga | Paramètres → **Mettre à jour la base**. |
+| `libharu` introuvable | Installer `mingw-w64-ucrt-x86_64-libharu`, puis relancer CMake. |
+| DLL manquante | Ajouter `/ucrt64/bin` au `PATH` ou placer les DLL nécessaires à côté de l’exécutable. |
+| Recherche directe sans résultat | Vérifier la connexion et le domaine courant; consulter le message sous la recherche et `last_run.log`. |
+| Index local incomplet | Ouvrir Paramètres et lancer la mise à jour de la base. |
+| Aucun PDF créé | Consulter `last_run.log`; vérifier les images récupérées et l’espace disque. |
+| Aucun log dans la console | Lancer `./dist/MangaCV2.exe` depuis MSYS2/PowerShell/CMD. |
+| Police absente | Vérifier `data/font/yoruka.ttf`; une police système peut être utilisée en secours. |
 
-Respecte les conditions d'utilisation des sites sources et les droits d'auteur. Utilise l'outil uniquement pour les contenus auxquels tu as le droit d'accéder.
+## Documentation technique
+
+Le dossier [`doc/`](doc/README.md) contient une fiche par fichier du projet :
+
+- [`doc/src/`](doc/src/README.md) : rôle et fonctionnement de chaque implémentation `.cpp`.
+- [`doc/include/`](doc/include/README.md) : API, types et dépendances de chaque en-tête `.h`.
+- [`doc/workers/`](doc/workers/README.md) : explication des anciens workers et correspondance avec les modules actuels.
+
+Les fiches expliquent les liens entre fichiers sans recopier l’intégralité du code source.
+
+## Respect des droits
+
+Respecter les conditions d’utilisation du site source, les droits d’auteur et la réglementation applicable. Utiliser l’application uniquement pour des contenus auxquels vous avez légalement accès.
