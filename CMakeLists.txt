@@ -70,26 +70,45 @@ set(CORE_SOURCES
     src/core/utils.cpp
 )
 
-# ---- sources application GUI ----
-set(APP_SOURCES
-    src/app/main.cpp
-    src/app/app.cpp
-    src/app/gfx.cpp
-    src/app/settings.cpp
-    src/app/screens.cpp
-    src/app/screen_home.cpp
-    src/app/screen_search.cpp
-    src/app/screen_progress.cpp
+# ---- sources CLI ----
+set(CLI_SOURCES
+    src/cli/main.cpp
+    src/cli/c_help.cpp
+    src/cli/c_domain.cpp
+    src/cli/c_sitemap.cpp
+    src/cli/c_search.cpp
+    src/cli/c_chapter.cpp
+    src/cli/c_download.cpp
     ${CORE_SOURCES}
 )
 
-# Icone Windows (facultative : resources/app.ico + resources/app.rc)
+# ---- Icones Windows ----
+
+# APP
 set(APP_RC "${CMAKE_SOURCE_DIR}/resources/app.rc")
-if(EXISTS "${APP_RC}" AND EXISTS "${CMAKE_SOURCE_DIR}/resources/app.ico")
-    set_source_files_properties("${APP_RC}" PROPERTIES OBJECT_DEPENDS "${CMAKE_SOURCE_DIR}/resources/app.ico")
+set(APP_ICON "${CMAKE_SOURCE_DIR}/resources/app.ico")
+
+if(EXISTS "${APP_RC}" AND EXISTS "${APP_ICON}")
+    set_source_files_properties("${APP_RC}" PROPERTIES
+        OBJECT_DEPENDS "${APP_ICON}"
+    )
     list(APPEND APP_SOURCES "${APP_RC}")
 else()
-    message(STATUS "Pas d'icone (resources/app.rc ou app.ico absent) : exe sans icone.")
+    message(STATUS "Pas d'icone APP : exe sans icone.")
+endif()
+
+# ---- Icone Windows CLI ----
+set(CLI_RC "${CMAKE_SOURCE_DIR}/resources/cli.rc")
+set(CLI_ICON "${CMAKE_SOURCE_DIR}/resources/cli.ico")
+
+if(EXISTS "${CLI_RC}" AND EXISTS "${CLI_ICON}")
+    set_source_files_properties("${CLI_RC}" PROPERTIES
+        OBJECT_DEPENDS "${CLI_ICON}"
+        COMPILE_OPTIONS "--include-dir=${CMAKE_SOURCE_DIR}/resources"
+    )
+    list(APPEND CLI_SOURCES "${CLI_RC}")
+else()
+    message(STATUS "Pas d'icone CLI : exe sans icone.")
 endif()
 
 # ---- sources CLI ----
