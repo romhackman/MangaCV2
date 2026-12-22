@@ -12,7 +12,7 @@ namespace cfg
 
     constexpr const char* APP_NAME    = "MangaCV2";
     constexpr const char* APP_VERSION = "v0.2.3";
-    constexpr const char* CORE_VERSION = "v0.2.3";
+    constexpr const char* CORE_VERSION = "v0.2.4";
     constexpr const char* CLI_VERSION = "v0.1.0";
     constexpr const char* APP_CREATOR = "by romhackman";
 
