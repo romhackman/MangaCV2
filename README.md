@@ -8,7 +8,7 @@
 
 > Version du projet : **0.2.5** — ajout d’un système de détection de mise à jour dans le core
 >
-> Version source app : **0.2.3** — ajout de SVG à la place de boutons et refonte des boutons UI
+> Version source app : **0.2.4** — changement du fichier de configuration GUI
 >
 > Version CLI : **0.1.1** — intégration du système de mise à jour dans le CLI
 
