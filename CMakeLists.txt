@@ -70,6 +70,20 @@ set(CORE_SOURCES
     src/core/utils.cpp
 )
 
+# ---- sources APP (GUI) ----
+file(GLOB_RECURSE GUI_SOURCES CONFIGURE_DEPENDS
+    "${CMAKE_SOURCE_DIR}/src/app/*.cpp"
+)
+
+if(NOT GUI_SOURCES)
+    message(FATAL_ERROR "Aucune source GUI trouvee dans ${CMAKE_SOURCE_DIR}/src/app")
+endif()
+
+set(APP_SOURCES
+    ${GUI_SOURCES}
+    ${CORE_SOURCES}
+)
+
 # ---- sources CLI ----
 set(CLI_SOURCES
     src/cli/main.cpp
@@ -92,6 +106,7 @@ set(APP_ICON "${CMAKE_SOURCE_DIR}/resources/app.ico")
 if(EXISTS "${APP_RC}" AND EXISTS "${APP_ICON}")
     set_source_files_properties("${APP_RC}" PROPERTIES
         OBJECT_DEPENDS "${APP_ICON}"
+        COMPILE_OPTIONS "--include-dir=${CMAKE_SOURCE_DIR}/resources"
     )
     list(APPEND APP_SOURCES "${APP_RC}")
 else()
