@@ -1,6 +1,6 @@
 #include "screens.h"
 
-#include "config.h"
+#include "gui_config.h"
 #include "gfx.h"
 #include "layout.h"
 

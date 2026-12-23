@@ -1,19 +1,48 @@
-# `include/task.h` — API des tâches
+# `include/task.h` — task
 
 ## Rôle
 
-Déclare `Logger`, `Progress`, `Phase`, `TaskContext` et `Task`. Le contexte transmis aux workers expose le journal, la progression et le drapeau d’annulation.
+Types d’exécution asynchrone : `Logger`, `Progress`, `TaskContext`, `Phase` et `Task`.
 
 ## Éléments publics
 
-L’en-tête documente les types, fonctions et constantes accessibles aux autres unités de compilation. Pour connaître les algorithmes et les détails d’implémentation, consulter le fichier source associé plutôt que recopier son code ici.
+Les déclarations visibles dans cet en-tête comprennent notamment :
+
+- `class Logger`
+- `void line(const std::string& text);              // ajoute une ligne (+ terminal si lance depuis un)`
+- `std::vector<std::string> tail(size_t n) const;   // n dernieres lignes`
+- `std::string full() const;                        // journal complet`
+- `void clear();`
+- `enum class Phase { Idle = 0, Download, Pdf, Copy };`
+- `struct Progress`
+- `void reset();`
+- `void beginPhase(Phase p, int newStageTotal = 0);`
+- `Phase current() const { return static_cast<Phase>(phase.load()); }`
+- `struct TaskContext`
+- `bool cancelled() const { return cancelFlag.load(); }`
+- `class Task`
+- `using Work = std::function<bool(TaskContext&, std::string& error)>;`
+- `Task() = default;`
+- `~Task();`
+- `Task(const Task&) = delete;`
+- `Task& operator=(const Task&) = delete;`
+- `void start(Work work);       // annule la tache precedente si besoin`
+- `void cancel();               // demande l'arret et attend la fin du thread`
+- `bool busy() const { return started_ && !done_.load(); }`
+- `bool poll();                 // true UNE fois, quand le travail vient de se terminer`
+- `bool succeeded() const { return ok_; }`
+- `const std::string& error() const { return error_; }`
+- `Logger&   log()      { return log_; }`
+- `Progress& progress() { return progress_; }`
 
 ## Dépendances et liens
 
-Implémenté par `src/task.cpp`; `App` possède `Task` et transmet son contexte aux fonctions longues. Les écrans consultent les données publiées.
+Implémentation : `src/core/task.cpp`.
+
+Les structures métier sont décrites dans [`model.md`](model.md), les traitements longs dans [`task.md`](task.md) et les chemins/versions dans [`config.md`](config.md) lorsqu’ils sont concernés.
 
 ## Utilisation / précautions
 
-- Inclure cet en-tête plutôt que déclarer à nouveau ses fonctions ou structures.
-- Conserver les types et signatures de l’en-tête comme contrat entre modules.
-- Les types partagés sont décrits dans `model.md`; le contexte des traitements asynchrones dans `task.md`.
+- Inclure cet en-tête plutôt que redéclarer les types ou fonctions.
+- Considérer les signatures du fichier `.h` comme le contrat entre unités de compilation.
+- Pour le comportement détaillé, consulter le fichier d’implémentation actif indiqué ci-dessus.

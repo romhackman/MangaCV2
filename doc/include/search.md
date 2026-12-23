@@ -1,19 +1,27 @@
-# `include/search.h` — API de recherche
+# `include/search.h` — search
 
 ## Rôle
 
-Expose recherche distante par titre, extraction des scans d’une fiche et recherche locale dans un index JSON déjà chargé.
+API de recherche distante, de choix de scans et de recherche locale.
 
 ## Éléments publics
 
-L’en-tête documente les types, fonctions et constantes accessibles aux autres unités de compilation. Pour connaître les algorithmes et les détails d’implémentation, consulter le fichier source associé plutôt que recopier son code ici.
+Les déclarations visibles dans cet en-tête comprennent notamment :
+
+- `namespace search`
+- `bool byTitle(TaskContext& ctx, const std::string& query,`
+- `bool scanChoices(TaskContext& ctx, const std::string& animeUrl,`
+- `bool loadIndex(nlohmann::json& scans);`
+- `std::vector<SearchResult> local(const nlohmann::json& scans, const std::string& query);`
 
 ## Dépendances et liens
 
-Implémenté par `src/search.cpp`; résultats de type `SearchResult` définis dans `model.h`. L’index est produit par `sitemap.cpp`.
+Implémentation : `src/core/search.cpp`.
+
+Les structures métier sont décrites dans [`model.md`](model.md), les traitements longs dans [`task.md`](task.md) et les chemins/versions dans [`config.md`](config.md) lorsqu’ils sont concernés.
 
 ## Utilisation / précautions
 
-- Inclure cet en-tête plutôt que déclarer à nouveau ses fonctions ou structures.
-- Conserver les types et signatures de l’en-tête comme contrat entre modules.
-- Les types partagés sont décrits dans `model.md`; le contexte des traitements asynchrones dans `task.md`.
+- Inclure cet en-tête plutôt que redéclarer les types ou fonctions.
+- Considérer les signatures du fichier `.h` comme le contrat entre unités de compilation.
+- Pour le comportement détaillé, consulter le fichier d’implémentation actif indiqué ci-dessus.

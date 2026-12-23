@@ -1,4 +1,4 @@
-# `src/storage.cpp` — Bibliothèque, cache et copie
+# `src/core/storage.cpp` — Bibliothèque, cache et copie
 
 ## Responsabilité
 

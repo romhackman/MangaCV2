@@ -1,4 +1,4 @@
-# `src/downloader.cpp` — Téléchargement des images de chapitres
+# `src/core/downloader.cpp` — Téléchargement des images de chapitres
 
 ## Responsabilité
 

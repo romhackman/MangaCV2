@@ -1,163 +1,72 @@
 # Documentation technique — MangaCV2
 
-Cette documentation décrit les responsabilités des fichiers, leurs interfaces et leurs relations. Elle privilégie l’architecture et les flux de données : elle ne recopie pas intégralement les sources C++. Pour les détails exacts d’une fonction, se reporter au `.h` puis au `.cpp` correspondant.
+Cette documentation décrit les fichiers C++ réellement présents dans l’archive. Elle distingue les en-têtes publics (`include/`), les implémentations de l’interface (`src/app/`), les modules métier partagés (`src/core/`) et les commandes CLI (`src/cli/`). Elle résume les responsabilités et les relations sans recopier le code source.
 
 ## Arborescence documentée
 
-- [`src/app`](src/app/README.md) : interface graphique et gestion de l’application.
-  - [app.md](src/app/app.md)
-  - [gfx.md](src/app/gfx.md)
-  - [main.md](src/app/main.md)
-  - [platform.md](src/app/platform.md)
-  - [screens.md](src/app/screens.md)
-  - [screen_home.md](src/app/screen_home.md)
-  - [screen_progress.md](src/app/screen_progress.md)
-  - [screen_search.md](src/app/screen_search.md)
-  - [settings.md](src/app/settings.md)
-  - [task.md](src/app/task.md)
-  - [utils.md](src/app/utils.md)
-
-- [`cli/`](cli/README.md) : interface en ligne de commande (`mangacv2-cli`).
-  - [c_chapter.md](cli/c_chapter.md)
-  - [c_domain.md](cli/c_domain.md)
-  - [c_download.md](cli/c_download.md)
-  - [c_help.md](cli/c_help.md)
-  - [c_search.md](cli/c_search.md)
-  - [c_sitemap.md](cli/c_sitemap.md)
-  - [c_storage.md](cli/c_storage.md)
-  - [main.md](cli/main.md)
-
-- [`src/core`](src/core/README.md) : logique métier, gestion des données, réseau et traitement des mangas.
-  - [domain.md](src/core/domain.md)
-  - [downloader.md](src/core/downloader.md)
-  - [http.md](src/core/http.md)
-  - [pdf_builder.md](src/core/pdf_builder.md)
-  - [pipeline.md](src/core/pipeline.md)
-  - [scraper.md](src/core/scraper.md)
-  - [search.md](src/core/search.md)
-  - [sitemap.md](src/core/sitemap.md)
-  - [storage.md](src/core/storage.md)
-
-- [`include/`](include/README.md) : contrats publics, structures et constantes.
-  - [app.md](include/app.md)
-  - [c_chapter.md](include/c_chapter.md)
-  - [c_domain.md](include/c_domain.md)
-  - [c_download.md](include/c_download.md)
-  - [c_help.md](include/c_help.md)
-  - [c_search.md](include/c_search.md)
-  - [c_sitemap.md](include/c_sitemap.md)
-  - [c_storage.md](include/c_storage.md)
-  - [config.md](include/config.md)
-  - [domain.md](include/domain.md)
-  - [downloader.md](include/downloader.md)
-  - [gfx.md](include/gfx.md)
-  - [http.md](include/http.md)
-  - [layout.md](include/layout.md)
-  - [model.md](include/model.md)
-  - [nanosvg.md](include/nanosvg.md)
-  - [nanosvgrast.md](include/nanosvgrast.md)
-  - [pdf_builder.md](include/pdf_builder.md)
-  - [pipeline.md](include/pipeline.md)
-  - [platform.md](include/platform.md)
-  - [scraper.md](include/scraper.md)
-  - [screens.md](include/screens.md)
-  - [search.md](include/search.md)
-  - [settings.md](include/settings.md)
-  - [sitemap.md](include/sitemap.md)
-  - [storage.md](include/storage.md)
-  - [task.md](include/task.md)
-  - [utils.md](include/utils.md)
-
-- [`workers/`](workers/README.md) : anciens exécutables autonomes conservés comme historique.
-  - [domaine.md](workers/domaine.md)
-  - [download.md](workers/download.md)
-  - [pdf.md](workers/pdf.md)
-  - [preprocess.md](workers/preprocess.md)
-  - [scraper.md](workers/scraper.md)
-  - [search.md](workers/search.md)
+- [`src/app/`](src/app/README.md) : fenêtre, rendu, écrans et orchestration GUI.
+- [`src/core/`](src/core/README.md) : réseau, domaine, sitemap, recherche, scraping, téléchargement, PDF, stockage, tâches et mise à jour.
+- [`src/cli/`](src/cli/README.md) : point d’entrée et commandes de `mangacv2-cli`.
+- [`include/`](include/README.md) : contrats, structures, constantes et bibliothèques intégrées.
 
 ## Vue d’ensemble
 
 ```text
-src/app/main.cpp
-  └─ App (src/app/app.cpp)
+MangaCV2 (GUI)
+  src/app/main.cpp
+    └─ App (app.cpp)
        ├─ screens.cpp
-       │    ├─ screen_home.cpp
-       │    ├─ screen_search.cpp
-       │    └─ screen_progress.cpp
-       ├─ settings.cpp
-       ├─ task.cpp
-       ├─ gfx.cpp + include/layout.h + include/config.h
-       ├─ platform.cpp
-       └─ utils.cpp
+       │  ├─ screen_home.cpp
+       │  ├─ screen_search.cpp
+       │  └─ screen_progress.cpp
+       ├─ gfx.cpp / settings.cpp
+       └─ modules src/core/
 
-cli/main.cpp (mangacv2-cli)
-  ├─ c_help.cpp      (-h, --help, -v, --version)
-  ├─ c_domain.cpp    (-r, -d) ── domain.cpp
-  ├─ c_sitemap.cpp   (-sitemap) ── sitemap.cpp ── data/heritage.json
-  ├─ c_search.cpp    (-f, -f -local, -sl) ── search.cpp ── data/last_search.json / data/selected_manga.json
-  ├─ c_chapter.cpp   (-ch) ── scraper.cpp ── data/last_chapters.json
-  ├─ c_download.cpp  (-dc [-o]) ── pipeline.cpp
-  └─ c_storage.cpp   (-clear) ── nettoyage de data/ (sauf domaine.json)
+mangacv2-cli
+  src/cli/main.cpp
+    ├─ c_help.cpp / c_domain.cpp
+    ├─ c_sitemap.cpp / c_search.cpp / c_chapter.cpp
+    ├─ c_download.cpp / c_storage.cpp / c_update.cpp
+    └─ modules src/core/
 
 src/core/
-  ├─ storage.cpp
-  ├─ domain.cpp ── http.cpp
-  ├─ sitemap.cpp ── http.cpp ── data/heritage.json
-  ├─ search.cpp ── domain.cpp / http.cpp
-  ├─ scraper.cpp ── http.cpp ── ScrapeResult
-  ├─ downloader.cpp ── http.cpp ── images temporaires
-  ├─ pdf_builder.cpp ── libharu ── PDF intermédiaires
-  └─ pipeline.cpp
-       ├─ downloader.cpp
-       ├─ pdf_builder.cpp
-       └─ storage.cpp ── copie vers la bibliothèque
-
-Task / TaskContext / Logger / Progress encadrent les opérations longues.
+  domain → http
+  sitemap → http → data/heritage.json
+  search → domain/http + index local
+  scraper → ScrapeResult
+  downloader → images temporaires
+  pdf_builder → PDF par chapitre
+  pipeline → downloader + pdf_builder + storage
+  task → journal, progression et annulation
+  update → API GitHub Releases
 ```
 
 ## Parcours fonctionnels
 
-### 1. Démarrage et interface
+### 1. Démarrage GUI
 
-`src/app/main.cpp` initialise les dépendances et la fenêtre SDL2. Il crée l’état `App`, puis distribue les événements au module `screens`. Le routeur sélectionne le module d’écran selon `App::screen`. Le rendu s’appuie sur `gfx` et les coordonnées définies dans `include/layout.h`.
+`src/app/main.cpp` initialise SDL2/SDL_ttf et la fenêtre, puis lance la boucle d’événements. `App` conserve l’état et `screens` route rendu et interactions. `gfx` fournit les primitives de dessin.
 
-### 2. Recherche directe
+### 2. Recherche
 
-L’utilisateur saisit un titre dans l’écran de recherche. `App` lance une `Task` ; `search::byTitle()` interroge le site et renvoie des `SearchResult`. Si l’utilisateur choisit une fiche, `search::scanChoices()` récupère les scans disponibles. Le choix du scan conduit à `scraper::fetch()`, qui produit un `ScrapeResult`.
+Le mode direct utilise `search::byTitle()`. Le mode local charge l’index `data/heritage.json` créé par `sitemap::buildIndex()`, puis appelle `search::local()`. Les choix de scans sont ensuite récupérés avant l’extraction des chapitres par `scraper::fetch()`.
 
-### 3. Recherche locale
+### 3. Téléchargement et PDF
 
-La préparation de l’index est assurée par `sitemap::buildIndex()`, qui écrit `data/heritage.json`. `search::loadIndex()` charge cette base, puis `search::local()` filtre les résultats. Le mode local évite une recherche distante à chaque requête utilisateur, mais l’index doit être actualisé pour intégrer les nouvelles entrées.
+La GUI et la CLI réutilisent `pipeline::runDownload()`. Le pipeline télécharge les images, construit les PDF par chapitre et copie les résultats dans la destination. `DownloadOutcome` résume les fichiers produits, copiés et manquants.
 
-### 4. Téléchargement et PDF
+### 4. Tâches et annulation
 
-`App::startDownload()` transmet les chapitres sélectionnés à `pipeline::runDownload()`. Le pipeline appelle successivement `downloader::run()`, `pdfbuilder::buildAll()` puis `storage::copyTree()`. Le résultat est résumé dans `DownloadOutcome` ; l’accueil peut ensuite rafraîchir la bibliothèque.
+`Task` exécute les opérations longues dans un thread. `TaskContext` donne accès à `Logger`, `Progress` et au drapeau d’annulation. La CLI relie ce mécanisme à Ctrl+C ; la GUI affiche la progression et les logs.
 
-### 5. Tâches, progression et annulation
+### 5. Mise à jour CLI
 
-`Task` exécute le travail dans un thread. Le code métier reçoit `TaskContext`, qui donne accès à `Logger`, `Progress` et au drapeau d’annulation. L’interface lit les valeurs atomiques et affiche le journal ainsi que la progression. Une `Session` HTTP ne doit pas être partagée entre threads.
+La commande `update` récupère les informations de la dernière release GitHub et compare la version de l’asset CLI à `cfg::CLI_VERSION`. Elle affiche un lien et des commandes de téléchargement ; elle n’installe pas automatiquement l’archive.
 
-## Fichiers et données persistantes
+## Données et chemins
 
-| Élément | Rôle |
-| --- | --- |
-| `settings.json` | Préférences utilisateur, dont destination et ouverture après traitement. |
-| `data/domaine.json` | Extension du domaine courant détectée. |
-| `data/heritage.json` | Index local de mangas/scans issu du sitemap. |
-| `last_run.log` | Journal de la dernière exécution sauvegardé par le stockage. |
-| `temp/` | Images téléchargées avant conversion PDF. |
-| `scan/` | PDF produits avant copie dans la destination finale. |
-| `data/temp/` | Données temporaires/cache auxiliaire. |
-| `data/font/yoruka.ttf` | Police de l’interface ; une police système peut servir de repli. |
+Les chemins centraux sont définis dans `include/config.h` : `settings.json`, `data/domaine.json`, `data/heritage.json`, `last_run.log`, `temp/`, `scan/` et `data/temp/`. Les chemins sont relatifs au dossier de l’exécutable pour les opérations applicatives. La police fournie est `data/font/yoruka.ttf`.
 
-Les chemins sont relatifs au dossier de l’exécutable et centralisés dans `include/config.h`. Le nettoyage du cache doit préserver la police et la base locale.
+## Versions déclarées dans le code
 
-## Dépendances principales
-
-- **SDL2 / SDL2_ttf** : fenêtre, événements et texte.
-- **libcurl** : requêtes HTTP et téléchargements.
-- **libharu** : génération des documents PDF.
-- **nlohmann/json** : lecture et écriture des données JSON.
-- **NanoSVG** : lecture et rasterisation des icônes SVG dans le rendu (`include/nanosvg.h` et `include/nanosvgrast.h`).
-- **C++17** : filesystem, threads et primitives du langage.
+Les constantes présentes dans `include/config.h` sont `APP_VERSION = v0.2.3`, `CORE_VERSION = v0.2.5` et `CLI_VERSION = v0.1.1`. Elles sont indépendantes de la version inscrite dans le README racine.

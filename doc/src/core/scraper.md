@@ -1,4 +1,4 @@
-# `src/scraper.cpp` — Extraction des chapitres d’un scan
+# `src/core/scraper.cpp` — Extraction des chapitres d’un scan
 
 ## Responsabilité
 

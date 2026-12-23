@@ -1,19 +1,37 @@
-# `include/http.h` — API HTTP
+# `include/http.h` — http
 
 ## Rôle
 
-Déclare `Request`, `Response` et `Session`. Les options couvrent GET/POST, données POST, en-têtes, User-Agent, délais et validation du code HTTP. `Session::download()` écrit directement dans un fichier.
+API HTTP commune et utilitaires réseau/URL basés sur libcurl.
 
 ## Éléments publics
 
-L’en-tête documente les types, fonctions et constantes accessibles aux autres unités de compilation. Pour connaître les algorithmes et les détails d’implémentation, consulter le fichier source associé plutôt que recopier son code ici.
+Les déclarations visibles dans cet en-tête comprennent notamment :
+
+- `namespace http`
+- `namespace fs = std::filesystem;`
+- `struct Request`
+- `struct Response`
+- `void globalInit();`
+- `void globalCleanup();`
+- `const char* browserUserAgent();`
+- `std::string urlEncode(const std::string& text);`
+- `class Session`
+- `Session();`
+- `~Session();`
+- `Session(const Session&) = delete;`
+- `Session& operator=(const Session&) = delete;`
+- `Response get(const Request& request, const std::atomic<bool>* cancel = nullptr);`
+- `Response download(const std::string& url, const fs::path& output,`
 
 ## Dépendances et liens
 
-Implémenté par `src/http.cpp`; partagé par les modules réseau. Les sessions sont propres à un thread; `main.cpp` appelle les fonctions globales d’initialisation/nettoyage.
+Implémentation : `src/core/http.cpp`.
+
+Les structures métier sont décrites dans [`model.md`](model.md), les traitements longs dans [`task.md`](task.md) et les chemins/versions dans [`config.md`](config.md) lorsqu’ils sont concernés.
 
 ## Utilisation / précautions
 
-- Inclure cet en-tête plutôt que déclarer à nouveau ses fonctions ou structures.
-- Conserver les types et signatures de l’en-tête comme contrat entre modules.
-- Les types partagés sont décrits dans `model.md`; le contexte des traitements asynchrones dans `task.md`.
+- Inclure cet en-tête plutôt que redéclarer les types ou fonctions.
+- Considérer les signatures du fichier `.h` comme le contrat entre unités de compilation.
+- Pour le comportement détaillé, consulter le fichier d’implémentation actif indiqué ci-dessus.

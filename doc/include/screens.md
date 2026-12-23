@@ -1,19 +1,40 @@
-# `include/screens.h` — API des écrans
+# `include/screens.h` — screens
 
 ## Rôle
 
-Déclare le routeur de rendu/clic, l’en-tête commun et les fonctions de chaque écran (accueil, paramètres, recherche, chapitres, progression, fin et erreur).
+API de rendu et de gestion des clics des écrans GUI.
 
 ## Éléments publics
 
-L’en-tête documente les types, fonctions et constantes accessibles aux autres unités de compilation. Pour connaître les algorithmes et les détails d’implémentation, consulter le fichier source associé plutôt que recopier son code ici.
+Les déclarations visibles dans cet en-tête comprennent notamment :
+
+- `namespace screens`
+- `void render(App& app, int mx, int my, Uint32 ticks);`
+- `void click(App& app, int x, int y, bool& running);`
+- `void header(const std::string& subtitle);`
+- `void renderHome(App& app, int mx, int my, Uint32 ticks);`
+- `void clickHome(App& app, int x, int y);`
+- `void renderSettings(App& app, int mx, int my, Uint32 ticks);`
+- `void clickSettings(App& app, int x, int y);`
+- `void renderSearch(App& app, int mx, int my, Uint32 ticks);`
+- `void clickSearch(App& app, int x, int y);`
+- `void renderChapters(App& app, int mx, int my, Uint32 ticks);`
+- `void clickChapters(App& app, int x, int y);`
+- `void renderPrepare(App& app, int mx, int my, Uint32 ticks);`
+- `void renderScraping(App& app, int mx, int my, Uint32 ticks);`
+- `void renderDownload(App& app, int mx, int my, Uint32 ticks);`
+- `void renderDone(App& app, int mx, int my, Uint32 ticks);`
+- `void renderError(App& app, int mx, int my, Uint32 ticks);`
+- `void clickProgress(App& app, int x, int y);   // Prepare, Scraping, Download, Done, Error`
 
 ## Dépendances et liens
 
-Implémenté dans `src/screens.cpp`, `src/screen_home.cpp`, `src/screen_search.cpp` et `src/screen_progress.cpp`. Prend `App` en référence.
+Implémentation : `src/app/screens.cpp`.
+
+Les structures métier sont décrites dans [`model.md`](model.md), les traitements longs dans [`task.md`](task.md) et les chemins/versions dans [`config.md`](config.md) lorsqu’ils sont concernés.
 
 ## Utilisation / précautions
 
-- Inclure cet en-tête plutôt que déclarer à nouveau ses fonctions ou structures.
-- Conserver les types et signatures de l’en-tête comme contrat entre modules.
-- Les types partagés sont décrits dans `model.md`; le contexte des traitements asynchrones dans `task.md`.
+- Inclure cet en-tête plutôt que redéclarer les types ou fonctions.
+- Considérer les signatures du fichier `.h` comme le contrat entre unités de compilation.
+- Pour le comportement détaillé, consulter le fichier d’implémentation actif indiqué ci-dessus.

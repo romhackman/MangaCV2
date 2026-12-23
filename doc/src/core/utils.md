@@ -1,4 +1,4 @@
-# `src/utils.cpp` — Utilitaires texte, fichiers et HTML
+# `src/core/utils.cpp` — Utilitaires texte, fichiers et HTML
 
 ## Responsabilité
 

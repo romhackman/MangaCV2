@@ -1,19 +1,19 @@
-# `src/screen_search.cpp` — Recherche et sélection des chapitres
+# `src/app/screen_search.cpp` — Préparation, recherche et chapitres
 
 ## Responsabilité
 
-Dessine l’écran de recherche, les résultats et les scans disponibles, puis l’écran des chapitres. Traite la saisie, le choix du mode direct/local, la sélection individuelle ou globale des chapitres et le lancement du téléchargement.
+Gère les vues de préparation de l’index, recherche directe ou locale, résultats, choix des scans, récupération des chapitres et sélection avant téléchargement.
 
 ## Interfaces et fonctionnement
 
-Le fichier d’implémentation réalise les fonctions déclarées dans l’en-tête correspondant. Les détails internes (callbacks, validations, parcours et gestion des erreurs) restent dans le `.cpp` afin de garder l’interface publique compacte.
+L’implémentation est la référence pour le comportement effectif. Les déclarations partagées, lorsqu’elles existent, sont exposées dans [`include/screens.h`](../../include/screens.md). Les fonctions internes et détails d’algorithme restent privés au fichier.
 
 ## Relations avec le reste du projet
 
-Déclaré dans `include/screens.h`; routé par `screens.cpp`. Lit et modifie les champs de `App`, utilise `layout` et `gfx`; les opérations réseau sont déclenchées par les méthodes de `App`, pas directement par le rendu.
+Ce module appartient à la cible `MangaCV2` définie dans `CMakeLists.txt`. Il échange les données métier via les structures de `model.h` et, pour les opérations longues, via `TaskContext` lorsque cela s’applique.
 
 ## Points à retenir
 
-- Ce fichier fait partie de l’exécutable principal `MangaCV2` (sauf mention contraire dans la documentation des workers historiques).
-- Les traitements longs doivent respecter le `TaskContext` lorsqu’il est fourni : journaliser, publier la progression et vérifier l’annulation.
-- Les chemins persistants et temporaires sont centralisés dans `include/config.h`.
+- Le fichier source est actif dans l’archive actuelle.
+- Les chemins, constantes et versions communes sont définis dans `include/config.h` lorsqu’ils sont centralisés.
+- Pour modifier le contrat entre modules, mettre à jour l’en-tête correspondant et sa fiche dans `doc/include/`.

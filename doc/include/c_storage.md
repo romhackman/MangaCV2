@@ -1,19 +1,24 @@
-# `include/c_storage.h` — Nettoyage du stockage local CLI
+# `include/c_storage.h` — c_storage
 
 ## Rôle
 
-Déclare la fonction de l’espace de noms `storage_cli` chargée de vider le dossier `data/` tout en conservant le fichier `domaine.json`[cite: 15].
+Interface CLI de nettoyage de `data/` (`storage_cli`).
 
 ## Éléments publics
 
-Expose `storage_cli::clearDataExceptDomain()`, retournant `0` en cas de succès et `1` en cas d’erreur[cite: 15]. Pour connaître la logique de filtrage et de suppression récursive, consulter `src/c_storage.cpp`[cite: 8].
+Les déclarations visibles dans cet en-tête comprennent notamment :
+
+- `namespace storage_cli`
+- `int clearDataExceptDomain();`
 
 ## Dépendances et liens
 
-Aucune dépendance d’en-tête externe ou interne (hors `#pragma once`)[cite: 15]. Implémenté par `src/c_storage.cpp`; consommé par `src/main.cpp`[cite: 1, 8].
+Implémentation : `src/cli/c_storage.cpp`.
+
+Les structures métier sont décrites dans [`model.md`](model.md), les traitements longs dans [`task.md`](task.md) et les chemins/versions dans [`config.md`](config.md) lorsqu’ils sont concernés.
 
 ## Utilisation / précautions
 
-- Inclure cet en-tête plutôt que déclarer à nouveau `clearDataExceptDomain()`[cite: 15].
-- Conserver la signature et la convention de code de retour (`0` / `1`) comme contrat entre modules[cite: 15].
-- S’assurer que le répertoire courant pointe vers le dossier racine de l’exécutable avant d’appeler cette fonction[cite: 1, 8].
+- Inclure cet en-tête plutôt que redéclarer les types ou fonctions.
+- Considérer les signatures du fichier `.h` comme le contrat entre unités de compilation.
+- Pour le comportement détaillé, consulter le fichier d’implémentation actif indiqué ci-dessus.

@@ -1,19 +1,19 @@
-# `src/screen_progress.cpp` — Écrans de progression et résultat
+# `src/app/screen_progress.cpp` — Écrans de progression et de résultat
 
 ## Responsabilité
 
-Affiche les écrans de préparation de l’index, récupération des chapitres, téléchargement, fin et erreur. Lit l’état de `Task`, les informations de progression et les journaux; gère les interactions de navigation/annulation via les fonctions communes.
+Affiche les états de préparation, scraping, téléchargement, fin et erreur. Lit les informations de `Task::progress()` et `Task::log()` et propose les actions de retour ou d’annulation adaptées.
 
 ## Interfaces et fonctionnement
 
-Le fichier d’implémentation réalise les fonctions déclarées dans l’en-tête correspondant. Les détails internes (callbacks, validations, parcours et gestion des erreurs) restent dans le `.cpp` afin de garder l’interface publique compacte.
+L’implémentation est la référence pour le comportement effectif. Les déclarations partagées, lorsqu’elles existent, sont exposées dans [`include/screens.h`](../../include/screens.md). Les fonctions internes et détails d’algorithme restent privés au fichier.
 
 ## Relations avec le reste du projet
 
-Déclaré dans `include/screens.h`; routé par `screens.cpp`. Dépend de `App`, `Task`, `gfx`, `layout`, `config` et `utils`.
+Ce module appartient à la cible `MangaCV2` définie dans `CMakeLists.txt`. Il échange les données métier via les structures de `model.h` et, pour les opérations longues, via `TaskContext` lorsque cela s’applique.
 
 ## Points à retenir
 
-- Ce fichier fait partie de l’exécutable principal `MangaCV2` (sauf mention contraire dans la documentation des workers historiques).
-- Les traitements longs doivent respecter le `TaskContext` lorsqu’il est fourni : journaliser, publier la progression et vérifier l’annulation.
-- Les chemins persistants et temporaires sont centralisés dans `include/config.h`.
+- Le fichier source est actif dans l’archive actuelle.
+- Les chemins, constantes et versions communes sont définis dans `include/config.h` lorsqu’ils sont centralisés.
+- Pour modifier le contrat entre modules, mettre à jour l’en-tête correspondant et sa fiche dans `doc/include/`.

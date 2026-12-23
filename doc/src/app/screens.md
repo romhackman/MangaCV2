@@ -1,19 +1,19 @@
-# `src/screens.cpp` — Routeur des écrans
+# `src/app/screens.cpp` — Routage des écrans et interactions
 
 ## Responsabilité
 
-Fournit le point d’entrée commun `render()` et `click()`, dessine l’en-tête partagé et délègue à l’implémentation de l’écran correspondant à `App::screen`.
+Distribue le rendu et les clics en fonction de `App::screen`. Les écrans spécialisés sont répartis dans `screen_home.cpp`, `screen_search.cpp` et `screen_progress.cpp`.
 
 ## Interfaces et fonctionnement
 
-Le fichier d’implémentation réalise les fonctions déclarées dans l’en-tête correspondant. Les détails internes (callbacks, validations, parcours et gestion des erreurs) restent dans le `.cpp` afin de garder l’interface publique compacte.
+L’implémentation est la référence pour le comportement effectif. Les déclarations partagées, lorsqu’elles existent, sont exposées dans [`include/screens.h`](../../include/screens.md). Les fonctions internes et détails d’algorithme restent privés au fichier.
 
 ## Relations avec le reste du projet
 
-Déclaré dans `include/screens.h`. Appelé depuis la boucle de `main.cpp`; délègue à `screen_home.cpp`, `screen_search.cpp` et `screen_progress.cpp`.
+Ce module appartient à la cible `MangaCV2` définie dans `CMakeLists.txt`. Il échange les données métier via les structures de `model.h` et, pour les opérations longues, via `TaskContext` lorsque cela s’applique.
 
 ## Points à retenir
 
-- Ce fichier fait partie de l’exécutable principal `MangaCV2` (sauf mention contraire dans la documentation des workers historiques).
-- Les traitements longs doivent respecter le `TaskContext` lorsqu’il est fourni : journaliser, publier la progression et vérifier l’annulation.
-- Les chemins persistants et temporaires sont centralisés dans `include/config.h`.
+- Le fichier source est actif dans l’archive actuelle.
+- Les chemins, constantes et versions communes sont définis dans `include/config.h` lorsqu’ils sont centralisés.
+- Pour modifier le contrat entre modules, mettre à jour l’en-tête correspondant et sa fiche dans `doc/include/`.

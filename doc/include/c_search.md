@@ -1,19 +1,25 @@
-# `include/c_search.h` — Recherche de mangas et sélection CLI
+# `include/c_search.h` — c_search
 
 ## Rôle
 
-Déclare les fonctions de l’espace de noms `search_cli` permettant de lancer une recherche en ligne ou locale (`-f`, `-f -local`) et de sélectionner un résultat par son indice (`-sl`)[cite: 5, 12].
+Interface CLI de recherche et sélection d’un résultat (`search_cli`).
 
 ## Éléments publics
 
-Expose `search_cli::run(int argc, char* argv[], int flagIndex, std::atomic<bool>& interrupted)` et `search_cli::selectResult(int argc, char* argv[], int flagIndex)`[cite: 12]. Pour connaître les détails de sérialisation JSON et de validation d’indice, consulter `src/c_search.cpp`[cite: 5].
+Les déclarations visibles dans cet en-tête comprennent notamment :
+
+- `namespace search_cli`
+- `int run(int argc, char* argv[], int flagIndex, std::atomic<bool>& interrupted);`
+- `int selectResult(int argc, char* argv[], int flagIndex);`
 
 ## Dépendances et liens
 
-Inclut `<atomic>`[cite: 12]. Implémenté par `src/c_search.cpp`; consommé par `src/main.cpp`[cite: 1, 5].
+Implémentation : `src/cli/c_search.cpp`.
+
+Les structures métier sont décrites dans [`model.md`](model.md), les traitements longs dans [`task.md`](task.md) et les chemins/versions dans [`config.md`](config.md) lorsqu’ils sont concernés.
 
 ## Utilisation / précautions
 
-- Inclure cet en-tête plutôt que déclarer à nouveau ses fonctions[cite: 12].
-- Conserver les signatures de `run` et `selectResult` comme contrat entre `main.cpp` et le module de recherche[cite: 1, 12].
-- `flagIndex` doit pointer vers l’index exact du drapeau `-f` ou `-sl` dans `argv`[cite: 1, 5].
+- Inclure cet en-tête plutôt que redéclarer les types ou fonctions.
+- Considérer les signatures du fichier `.h` comme le contrat entre unités de compilation.
+- Pour le comportement détaillé, consulter le fichier d’implémentation actif indiqué ci-dessus.

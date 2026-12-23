@@ -1,19 +1,33 @@
-# `include/storage.h` — API du stockage et de la bibliothèque
+# `include/storage.h` — storage
 
 ## Rôle
 
-Déclare les entrées de dossiers/PDF et les fonctions de taille/cache, journal, listing, détection d’un PDF et copie récursive.
+Structures de bibliothèque et API de gestion du cache, logs, listes et copies.
 
 ## Éléments publics
 
-L’en-tête documente les types, fonctions et constantes accessibles aux autres unités de compilation. Pour connaître les algorithmes et les détails d’implémentation, consulter le fichier source associé plutôt que recopier son code ici.
+Les déclarations visibles dans cet en-tête comprennent notamment :
+
+- `struct FolderEntry`
+- `struct PdfEntry`
+- `namespace storage`
+- `std::uintmax_t folderSize(const std::filesystem::path& p);`
+- `std::uintmax_t cacheSize();                     // temp/ + scan/ + data/temp/`
+- `void clearCache();                              // garde la police et la base de recherche`
+- `void writeRunLog(const std::string& text);`
+- `std::vector<FolderEntry> listFolders(const std::filesystem::path& root);`
+- `std::vector<PdfEntry>    listPdfs(const std::filesystem::path& folder);`
+- `bool pdfExists(const std::filesystem::path& scanDir, const std::string& manga, const std::string& chapter);`
+- `bool copyTree(TaskContext& ctx, const std::filesystem::path& src,`
 
 ## Dépendances et liens
 
-Implémenté par `src/storage.cpp`; utilisé par `App` et `pipeline`. Les chemins applicatifs viennent de `config.h`.
+Implémentation : `src/core/storage.cpp`.
+
+Les structures métier sont décrites dans [`model.md`](model.md), les traitements longs dans [`task.md`](task.md) et les chemins/versions dans [`config.md`](config.md) lorsqu’ils sont concernés.
 
 ## Utilisation / précautions
 
-- Inclure cet en-tête plutôt que déclarer à nouveau ses fonctions ou structures.
-- Conserver les types et signatures de l’en-tête comme contrat entre modules.
-- Les types partagés sont décrits dans `model.md`; le contexte des traitements asynchrones dans `task.md`.
+- Inclure cet en-tête plutôt que redéclarer les types ou fonctions.
+- Considérer les signatures du fichier `.h` comme le contrat entre unités de compilation.
+- Pour le comportement détaillé, consulter le fichier d’implémentation actif indiqué ci-dessus.
