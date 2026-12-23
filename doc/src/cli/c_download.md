@@ -6,7 +6,7 @@ Charge les chapitres préparés, détermine la destination, demande confirmation
 
 ## Interfaces et fonctionnement
 
-Les fonctions publiques sont déclarées dans [`include/c_download.md`](../include/c_download.md) lorsque l’en-tête correspondant existe. Les fonctions d’aide à l’analyse des arguments, de sérialisation et d’affichage restent internes au fichier.
+Les fonctions publiques sont déclarées dans [`include/c_download.md`](../../include/c_download.md) lorsque l’en-tête correspondant existe. Les fonctions d’aide à l’analyse des arguments, de sérialisation et d’affichage restent internes au fichier.
 
 ## Relations avec le reste du projet
 

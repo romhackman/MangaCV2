@@ -6,7 +6,7 @@ Détecte `-h`/`--help` et imprime les options CLI documentées.
 
 ## Interfaces et fonctionnement
 
-Les fonctions publiques sont déclarées dans [`include/c_help.md`](../include/c_help.md) lorsque l’en-tête correspondant existe. Les fonctions d’aide à l’analyse des arguments, de sérialisation et d’affichage restent internes au fichier.
+Les fonctions publiques sont déclarées dans [`include/c_help.md`](../../include/c_help.md) lorsque l’en-tête correspondant existe. Les fonctions d’aide à l’analyse des arguments, de sérialisation et d’affichage restent internes au fichier.
 
 ## Relations avec le reste du projet
 

@@ -6,7 +6,7 @@ Traite les options générales, mémorise le dossier de lancement, se place dans
 
 ## Interfaces et fonctionnement
 
-Les fonctions publiques sont déclarées dans [`include/config.h`](../include/config.md) lorsque l’en-tête correspondant existe. Les fonctions d’aide à l’analyse des arguments, de sérialisation et d’affichage restent internes au fichier.
+Les fonctions publiques sont déclarées dans [`include/config.h`](../../include/config.md) lorsque l’en-tête correspondant existe. Les fonctions d’aide à l’analyse des arguments, de sérialisation et d’affichage restent internes au fichier.
 
 ## Relations avec le reste du projet
 
