@@ -1,4 +1,3 @@
-
 # Documentation technique — MangaCV2
 
 Cette documentation décrit les responsabilités des fichiers, leurs interfaces et leurs relations. Elle privilégie l’architecture et les flux de données : elle ne recopie pas intégralement les sources C++. Pour les détails exacts d’une fonction, se reporter au `.h` puis au `.cpp` correspondant.
@@ -18,6 +17,16 @@ Cette documentation décrit les responsabilités des fichiers, leurs interfaces 
   - [task.md](src/app/task.md)
   - [utils.md](src/app/utils.md)
 
+- [`cli/`](cli/README.md) : interface en ligne de commande (`mangacv2-cli`).
+  - [c_chapter.md](cli/c_chapter.md)
+  - [c_domain.md](cli/c_domain.md)
+  - [c_download.md](cli/c_download.md)
+  - [c_help.md](cli/c_help.md)
+  - [c_search.md](cli/c_search.md)
+  - [c_sitemap.md](cli/c_sitemap.md)
+  - [c_storage.md](cli/c_storage.md)
+  - [main.md](cli/main.md)
+
 - [`src/core`](src/core/README.md) : logique métier, gestion des données, réseau et traitement des mangas.
   - [domain.md](src/core/domain.md)
   - [downloader.md](src/core/downloader.md)
@@ -31,6 +40,13 @@ Cette documentation décrit les responsabilités des fichiers, leurs interfaces 
 
 - [`include/`](include/README.md) : contrats publics, structures et constantes.
   - [app.md](include/app.md)
+  - [c_chapter.md](include/c_chapter.md)
+  - [c_domain.md](include/c_domain.md)
+  - [c_download.md](include/c_download.md)
+  - [c_help.md](include/c_help.md)
+  - [c_search.md](include/c_search.md)
+  - [c_sitemap.md](include/c_sitemap.md)
+  - [c_storage.md](include/c_storage.md)
   - [config.md](include/config.md)
   - [domain.md](include/domain.md)
   - [downloader.md](include/downloader.md)
@@ -74,6 +90,15 @@ src/app/main.cpp
        ├─ gfx.cpp + include/layout.h + include/config.h
        ├─ platform.cpp
        └─ utils.cpp
+
+cli/main.cpp (mangacv2-cli)
+  ├─ c_help.cpp      (-h, --help, -v, --version)
+  ├─ c_domain.cpp    (-r, -d) ── domain.cpp
+  ├─ c_sitemap.cpp   (-sitemap) ── sitemap.cpp ── data/heritage.json
+  ├─ c_search.cpp    (-f, -f -local, -sl) ── search.cpp ── data/last_search.json / data/selected_manga.json
+  ├─ c_chapter.cpp   (-ch) ── scraper.cpp ── data/last_chapters.json
+  ├─ c_download.cpp  (-dc [-o]) ── pipeline.cpp
+  └─ c_storage.cpp   (-clear) ── nettoyage de data/ (sauf domaine.json)
 
 src/core/
   ├─ storage.cpp
