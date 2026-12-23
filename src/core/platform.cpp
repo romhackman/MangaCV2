@@ -5,6 +5,7 @@
 #include <cstdlib>
 #include <iostream>
 #include <system_error>
+#include <fcntl.h>
 
 #if defined(_WIN32)
     #ifndef NOMINMAX
