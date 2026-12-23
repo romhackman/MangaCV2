@@ -6,7 +6,7 @@ Cette documentation décrit les fichiers C++ réellement présents dans l’arch
 
 - [`src/app/`](src/app/README.md) : fenêtre, rendu, écrans et orchestration GUI.
 - [`src/core/`](src/core/README.md) : réseau, domaine, sitemap, recherche, scraping, téléchargement, PDF, stockage, tâches et mise à jour.
-- [`src/cli/`](src/clis/README.md) : point d’entrée et commandes de `mangacv2-cli`.
+- [`src/cli/`](src/cli/README.md) : point d’entrée et commandes de `mangacv2-cli`.
 - [`include/`](include/README.md) : contrats, structures, constantes et bibliothèques intégrées.
 
 ## Vue d’ensemble

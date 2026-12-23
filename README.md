@@ -205,12 +205,12 @@ Les chemins centraux sont définis dans `include/config.h` et sont relatifs au d
 
 ## Documentation technique
 
-Le dossier [`doc/`](https://www.google.com/search?q=doc/README.md) contient une fiche par module actif :
+Le dossier [`doc/`](/doc/README.md) contient une fiche par module actif :
 
-* [`doc/src/app/`](https://www.google.com/search?q=doc/src/app/README.md) : interface graphique et orchestration.
-* [`doc/src/core/`](https://www.google.com/search?q=doc/src/core/README.md) : modules métier partagés.
-* [`doc/cli/`](https://www.google.com/search?q=doc/cli/README.md) : commandes de l’interface en ligne de commande (`mangacv2-cli`).
-* [`doc/include/`](https://www.google.com/search?q=doc/include/README.md) : en-têtes, contrats, types et constantes.
+* [`doc/src/app/`](/doc/src/app/README.md) : interface graphique et orchestration.
+* [`doc/src/core/`](/doc/src/core/README.md) : modules métier partagés.
+* [`doc/src/cli/`](/doc/src/cli/README.md) : commandes de l’interface en ligne de commande (`mangacv2-cli`).
+* [`doc/include/`](/doc/include/README.md) : en-têtes, contrats, types et constantes.
 
 Les pages décrivent les responsabilités et les relations entre fichiers sans recopier l’intégralité du code source.
 
