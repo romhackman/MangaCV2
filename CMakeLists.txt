@@ -15,12 +15,14 @@ endif()
 
 option(STATIC_LINK "Lier statiquement les bibliotheques tierces quand possible" ON)
 
-# ---- sortie : dist/MangaCV2.exe ----
-set(DIST_DIR "${CMAKE_SOURCE_DIR}/dist")
-set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${DIST_DIR}")
+# ---- dossiers de sortie ----
+set(DIST_APP_DIR "${CMAKE_SOURCE_DIR}/dist/app")
+set(DIST_CLI_DIR "${CMAKE_SOURCE_DIR}/dist/cli")
+
 foreach(CONFIG DEBUG RELEASE RELWITHDEBINFO MINSIZEREL)
-    set(CMAKE_RUNTIME_OUTPUT_DIRECTORY_${CONFIG} "${DIST_DIR}")
+    set(CMAKE_RUNTIME_OUTPUT_DIRECTORY_${CONFIG} "${DIST_APP_DIR}")
 endforeach()
+set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${DIST_APP_DIR}")
 
 # ---- bibliotheques ----
 find_package(PkgConfig REQUIRED)
@@ -52,55 +54,106 @@ if(NOT HPDF_FOUND)
     endif()
 endif()
 
-# ---- sources ----
-set(SOURCES
-    src/main.cpp
-    src/app.cpp
-    src/gfx.cpp
-    src/platform.cpp
-    src/task.cpp
-    src/http.cpp
-    src/utils.cpp
-    src/settings.cpp
-    src/storage.cpp
-    src/domain.cpp
-    src/sitemap.cpp
-    src/search.cpp
-    src/scraper.cpp
-    src/downloader.cpp
-    src/pdf_builder.cpp
-    src/pipeline.cpp
-    src/screens.cpp
-    src/screen_home.cpp
-    src/screen_search.cpp
-    src/screen_progress.cpp
+# ---- sources communes (core) ----
+set(CORE_SOURCES
+    src/core/http.cpp
+    src/core/storage.cpp
+    src/core/domain.cpp
+    src/core/sitemap.cpp
+    src/core/search.cpp
+    src/core/scraper.cpp
+    src/core/downloader.cpp
+    src/core/pdf_builder.cpp
+    src/core/pipeline.cpp
+    src/core/platform.cpp
+    src/core/task.cpp
+    src/core/utils.cpp
 )
 
-# Icone Windows (facultative : resources/app.ico + resources/app.rc)
-set(APP_RC "${CMAKE_SOURCE_DIR}/resources/app.rc")
-if(EXISTS "${APP_RC}" AND EXISTS "${CMAKE_SOURCE_DIR}/resources/app.ico")
-    set_source_files_properties("${APP_RC}" PROPERTIES OBJECT_DEPENDS "${CMAKE_SOURCE_DIR}/resources/app.ico")
-    list(APPEND SOURCES "${APP_RC}")
-else()
-    message(STATUS "Pas d'icone (resources/app.rc ou app.ico absent) : exe sans icone.")
+# ---- sources APP (GUI) ----
+file(GLOB_RECURSE GUI_SOURCES CONFIGURE_DEPENDS
+    "${CMAKE_SOURCE_DIR}/src/app/*.cpp"
+)
+
+if(NOT GUI_SOURCES)
+    message(FATAL_ERROR "Aucune source GUI trouvee dans ${CMAKE_SOURCE_DIR}/src/app")
 endif()
 
-add_executable(MangaCV2 ${SOURCES})
+set(APP_SOURCES
+    ${GUI_SOURCES}
+    ${CORE_SOURCES}
+)
 
-target_include_directories(MangaCV2 PRIVATE "${CMAKE_SOURCE_DIR}/include")
-target_compile_definitions(MangaCV2 PRIVATE SDL_MAIN_HANDLED UNICODE _UNICODE)
-target_compile_options(MangaCV2 PRIVATE -Wall -Wextra $<$<CONFIG:Release>:-O2>)
+# ---- sources CLI ----
+set(CLI_SOURCES
+    src/cli/main.cpp
+    src/cli/c_help.cpp
+    src/cli/c_domain.cpp
+    src/cli/c_sitemap.cpp
+    src/cli/c_search.cpp
+    src/cli/c_chapter.cpp
+    src/cli/c_download.cpp
+    src/cli/c_storage.cpp
+    ${CORE_SOURCES}
+)
+
+# ---- Icones Windows ----
+
+# APP
+set(APP_RC "${CMAKE_SOURCE_DIR}/resources/app.rc")
+set(APP_ICON "${CMAKE_SOURCE_DIR}/resources/app.ico")
+
+if(EXISTS "${APP_RC}" AND EXISTS "${APP_ICON}")
+    set_source_files_properties("${APP_RC}" PROPERTIES
+        OBJECT_DEPENDS "${APP_ICON}"
+        COMPILE_OPTIONS "--include-dir=${CMAKE_SOURCE_DIR}/resources"
+    )
+    list(APPEND APP_SOURCES "${APP_RC}")
+else()
+    message(STATUS "Pas d'icone APP : exe sans icone.")
+endif()
+
+# ---- Icone Windows CLI ----
+set(CLI_RC "${CMAKE_SOURCE_DIR}/resources/cli.rc")
+set(CLI_ICON "${CMAKE_SOURCE_DIR}/resources/cli.ico")
+
+if(EXISTS "${CLI_RC}" AND EXISTS "${CLI_ICON}")
+    set_source_files_properties("${CLI_RC}" PROPERTIES
+        OBJECT_DEPENDS "${CLI_ICON}"
+        COMPILE_OPTIONS "--include-dir=${CMAKE_SOURCE_DIR}/resources"
+    )
+    list(APPEND CLI_SOURCES "${CLI_RC}")
+else()
+    message(STATUS "Pas d'icone CLI : exe sans icone.")
+endif()
+
+# ---- cibles ----
+add_executable(MangaCV2 ${APP_SOURCES})
+add_executable(mangacv2-cli ${CLI_SOURCES})
+
+set_target_properties(MangaCV2 PROPERTIES
+    RUNTIME_OUTPUT_DIRECTORY "${DIST_APP_DIR}"
+    RUNTIME_OUTPUT_DIRECTORY_DEBUG "${DIST_APP_DIR}"
+    RUNTIME_OUTPUT_DIRECTORY_RELEASE "${DIST_APP_DIR}"
+    RUNTIME_OUTPUT_DIRECTORY_RELWITHDEBINFO "${DIST_APP_DIR}"
+    RUNTIME_OUTPUT_DIRECTORY_MINSIZEREL "${DIST_APP_DIR}"
+)
+
+set_target_properties(mangacv2-cli PROPERTIES
+    RUNTIME_OUTPUT_DIRECTORY "${DIST_CLI_DIR}"
+    RUNTIME_OUTPUT_DIRECTORY_DEBUG "${DIST_CLI_DIR}"
+    RUNTIME_OUTPUT_DIRECTORY_RELEASE "${DIST_CLI_DIR}"
+    RUNTIME_OUTPUT_DIRECTORY_RELWITHDEBINFO "${DIST_CLI_DIR}"
+    RUNTIME_OUTPUT_DIRECTORY_MINSIZEREL "${DIST_CLI_DIR}"
+)
 
 if(HPDF_FOUND)
     set(HPDF_TARGET PkgConfig::HPDF)
 else()
-    target_include_directories(MangaCV2 PRIVATE "${HPDF_INCLUDE_DIR}")
     set(HPDF_TARGET "${HPDF_LIBRARY}")
 endif()
 
 if(STATIC_LINK)
-    # Force pkg-config a resoudre les dependances transitives statiques
-    set(PKG_CONFIG_EXECUTABLE "${PKG_CONFIG_EXECUTABLE}")
     execute_process(
         COMMAND "${PKG_CONFIG_EXECUTABLE}" --static --cflags sdl2 SDL2_ttf libcurl
         OUTPUT_VARIABLE STATIC_PKG_CFLAGS
@@ -112,13 +165,12 @@ if(STATIC_LINK)
         OUTPUT_STRIP_TRAILING_WHITESPACE
     )
 
+    set(STATIC_PKG_CFLAGS_LIST "")
     if(STATIC_PKG_CFLAGS)
         separate_arguments(STATIC_PKG_CFLAGS_LIST NATIVE_COMMAND "${STATIC_PKG_CFLAGS}")
-        target_compile_options(MangaCV2 PRIVATE ${STATIC_PKG_CFLAGS_LIST})
     endif()
 
-    target_compile_definitions(MangaCV2 PRIVATE CURL_STATICLIB)
-
+    set(STATIC_PKG_LIBS_LIST "")
     if(STATIC_PKG_LIBS)
         separate_arguments(STATIC_PKG_LIBS_LIST NATIVE_COMMAND "${STATIC_PKG_LIBS}")
     endif()
@@ -134,35 +186,67 @@ if(STATIC_LINK)
             separate_arguments(STATIC_HPDF_LIBS_LIST NATIVE_COMMAND "${STATIC_HPDF_LIBS}")
         endif()
     endif()
-
-    target_link_libraries(MangaCV2 PRIVATE
-        ${STATIC_PKG_LIBS_LIST}
-        ${STATIC_HPDF_LIBS_LIST}
-        ${HPDF_TARGET}
-    )
-    target_link_options(MangaCV2 PRIVATE -static -static-libgcc -static-libstdc++)
-
-    # Copie libhpdf.dll dans dist/ si seule la version dynamique existe dans MSYS2
-    if(NOT HPDF_STATIC_FOUND)
-        get_filename_component(MINGW_BIN_DIR "${CMAKE_CXX_COMPILER}" DIRECTORY)
-        set(HPDF_DLL "${MINGW_BIN_DIR}/libhpdf.dll")
-        if(EXISTS "${HPDF_DLL}")
-            add_custom_command(TARGET MangaCV2 POST_BUILD
-                COMMAND ${CMAKE_COMMAND} -E copy_if_different
-                    "${HPDF_DLL}"
-                    "${DIST_DIR}/libhpdf.dll"
-            )
-        endif()
-    endif()
-else()
-    target_link_libraries(MangaCV2 PRIVATE
-        PkgConfig::SDL2_TTF PkgConfig::SDL2 PkgConfig::CURL ${HPDF_TARGET})
 endif()
 
-target_link_libraries(MangaCV2 PRIVATE ole32 shell32 shlwapi uuid comdlg32)
+function(configure_common_target TARGET_NAME)
+    target_include_directories(${TARGET_NAME} PRIVATE "${CMAKE_SOURCE_DIR}/include")
+    target_compile_definitions(${TARGET_NAME} PRIVATE UNICODE _UNICODE)
+    target_compile_options(${TARGET_NAME} PRIVATE -Wall -Wextra $<$<CONFIG:Release>:-O2>)
 
-# Application graphique : aucune fenetre de terminal
+    if(NOT HPDF_FOUND)
+        target_include_directories(${TARGET_NAME} PRIVATE "${HPDF_INCLUDE_DIR}")
+    endif()
+
+    if(STATIC_LINK)
+        if(STATIC_PKG_CFLAGS_LIST)
+            target_compile_options(${TARGET_NAME} PRIVATE ${STATIC_PKG_CFLAGS_LIST})
+        endif()
+        target_compile_definitions(${TARGET_NAME} PRIVATE CURL_STATICLIB)
+        target_link_libraries(${TARGET_NAME} PRIVATE
+            ${STATIC_PKG_LIBS_LIST}
+            ${STATIC_HPDF_LIBS_LIST}
+            ${HPDF_TARGET}
+        )
+        target_link_options(${TARGET_NAME} PRIVATE -static -static-libgcc -static-libstdc++)
+    else()
+        target_link_libraries(${TARGET_NAME} PRIVATE
+            PkgConfig::SDL2_TTF PkgConfig::SDL2 PkgConfig::CURL ${HPDF_TARGET}
+        )
+    endif()
+
+    target_link_libraries(${TARGET_NAME} PRIVATE ole32 shell32 shlwapi uuid comdlg32)
+endfunction()
+
+configure_common_target(MangaCV2)
+configure_common_target(mangacv2-cli)
+
+# Specifique GUI : SDL_MAIN_HANDLED et aucune fenetre console
+target_compile_definitions(MangaCV2 PRIVATE SDL_MAIN_HANDLED)
 target_link_options(MangaCV2 PRIVATE -mwindows)
 
-file(MAKE_DIRECTORY "${DIST_DIR}/data/font")
-message(STATUS "Sortie : ${DIST_DIR}/MangaCV2.exe (STATIC_LINK=${STATIC_LINK})")
+# Specifique CLI : application console standard (-mconsole)
+target_link_options(mangacv2-cli PRIVATE -mconsole)
+
+# Copie libhpdf.dll si necessaire pour chaque cible
+if(STATIC_LINK AND NOT HPDF_STATIC_FOUND)
+    get_filename_component(MINGW_BIN_DIR "${CMAKE_CXX_COMPILER}" DIRECTORY)
+    set(HPDF_DLL "${MINGW_BIN_DIR}/libhpdf.dll")
+    if(EXISTS "${HPDF_DLL}")
+        add_custom_command(TARGET MangaCV2 POST_BUILD
+            COMMAND ${CMAKE_COMMAND} -E copy_if_different
+                "${HPDF_DLL}"
+                "${DIST_APP_DIR}/libhpdf.dll"
+        )
+        add_custom_command(TARGET mangacv2-cli POST_BUILD
+            COMMAND ${CMAKE_COMMAND} -E copy_if_different
+                "${HPDF_DLL}"
+                "${DIST_CLI_DIR}/libhpdf.dll"
+        )
+    endif()
+endif()
+
+file(MAKE_DIRECTORY "${DIST_APP_DIR}/data/font")
+file(MAKE_DIRECTORY "${DIST_CLI_DIR}")
+
+message(STATUS "Sortie GUI : ${DIST_APP_DIR}/MangaCV2.exe (STATIC_LINK=${STATIC_LINK})")
+message(STATUS "Sortie CLI : ${DIST_CLI_DIR}/mangacv2-cli.exe (STATIC_LINK=${STATIC_LINK})")

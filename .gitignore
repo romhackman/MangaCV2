@@ -6,3 +6,4 @@ build/
 *.ps1
 .vscode/
 *.pem
+.vscode/
