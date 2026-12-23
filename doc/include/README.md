@@ -30,3 +30,4 @@
 - [`task.h`](task.md)
 - [`update.h`](update.md)
 - [`utils.h`](utils.md)
+- [`gui_config.h`](gui_config.md)
