@@ -4,13 +4,15 @@
 #include <algorithm>
 #include <cmath>
 
-#include "config.h"
 #include "gfx.h"
 #include "layout.h"
 #include "utils.h"
 
 #include <algorithm>
 #include <cmath>
+
+#include "gui_config.h"
+
 
 namespace
 {

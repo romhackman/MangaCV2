@@ -1,4 +1,4 @@
-# `src/sitemap.cpp` — Construction de l’index local
+# `src/core/sitemap.cpp` — Construction de l’index local
 
 ## Responsabilité
 

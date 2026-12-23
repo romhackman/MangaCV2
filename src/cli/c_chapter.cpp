@@ -346,7 +346,11 @@ namespace chapter_cli
             }
             std::cout << "----------------------------------------\n"
                       << "Chapitres : " << selectedIndices.size() << " / " << totalChapters << '\n'
-                      << "Images    : " << selectedImages << " / " << totalAllImages << '\n';
+                      << "Images    : " << selectedImages << " / " << totalAllImages << '\n'
+                      << "\nTelechargement :\n"
+                      << "  mangacv2-cli.exe -dc                       Prepare le telechargement (destination : dossier courant).\n"
+                      << "  mangacv2-cli.exe -dc -o <chemin>           Prepare le telechargement vers un dossier de destination.\n"
+                      << "  Exemple : mangacv2-cli.exe -dc -o C:\\Users\\romhackman\n";
         }
         else
         {

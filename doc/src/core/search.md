@@ -1,4 +1,4 @@
-# `src/search.cpp` — Recherche directe et index local
+# `src/core/search.cpp` — Recherche directe et index local
 
 ## Responsabilité
 

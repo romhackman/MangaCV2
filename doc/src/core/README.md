@@ -11,5 +11,6 @@
 - [`sitemap.md`](sitemap.md)
 - [`storage.md`](storage.md)
 - [`task.md`](task.md)
+- [`update.md`](update.md)
 - [`utils.md`](utils.md)
 - [`platform.md`](platform.md)

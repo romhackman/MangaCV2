@@ -12,6 +12,7 @@
 #include "config.h"
 #include "platform.h"
 #include "utils.h"
+#include "gui_config.h"
 
 // ==========================================================
 // NanoSVG

@@ -1,13 +1,14 @@
 // Recherche d'un manga et choix des chapitres
 #include "screens.h"
 
-#include "config.h"
 #include "gfx.h"
 #include "layout.h"
 #include "utils.h"
 
 #include <algorithm>
 #include <cmath>
+
+#include "gui_config.h"
 
 namespace screens
 {

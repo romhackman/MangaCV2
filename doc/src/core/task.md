@@ -1,4 +1,4 @@
-# `src/task.cpp` — Exécution en arrière-plan, logs et progression
+# `src/core/task.cpp` — Exécution en arrière-plan, logs et progression
 
 ## Responsabilité
 

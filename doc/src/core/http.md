@@ -1,4 +1,4 @@
-# `src/http.cpp` — Couche HTTP libcurl
+# `src/core/http.cpp` — Couche HTTP libcurl
 
 ## Responsabilité
 
