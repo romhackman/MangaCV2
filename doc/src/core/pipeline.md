@@ -1,4 +1,4 @@
-# `src/pipeline.cpp` — Pipeline complet de téléchargement
+# `src/core/pipeline.cpp` — Pipeline complet de téléchargement
 
 ## Responsabilité
 

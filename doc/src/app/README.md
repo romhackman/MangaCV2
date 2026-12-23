@@ -1,13 +1,10 @@
-# Sources app C++ actives
+# Sources de l’interface graphique
 
-
-- [`app.md`](app.md)
-- [`gfx.md`](gfx.md)
-- [`main.md`](main.md)
-- [`scraper.md`](scraper.md)
-- [`screen_home.md`](screen_home.md)
-- [`screen_progress.md`](screen_progress.md)
-- [`screen_search.md`](screen_search.md)
-- [`screens.md`](screens.md)
-- [`settings.md`](settings.md)
-
+- [`app.cpp`](app.md)
+- [`gfx.cpp`](gfx.md)
+- [`main.cpp`](main.md)
+- [`screens.cpp`](screens.md)
+- [`screen_home.cpp`](screen_home.md)
+- [`screen_search.cpp`](screen_search.md)
+- [`screen_progress.cpp`](screen_progress.md)
+- [`settings.cpp`](settings.md)

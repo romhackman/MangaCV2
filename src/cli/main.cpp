@@ -20,6 +20,7 @@
 #include "c_search.h"
 #include "c_sitemap.h"
 #include "c_storage.h"
+#include "c_update.h"
 
 namespace fs = std::filesystem;
 
@@ -207,6 +208,18 @@ int main(int argc, char* argv[])
                 selectionSpec += argv[j];
             }
             return chapter_cli::run(g_interrupted, selectionSpec);
+        }
+    }
+
+    // ======================================================
+    // COMMANDE update
+    // ======================================================
+
+    for (int i = 1; i < argc; ++i)
+    {
+        if (std::string(argv[i]) == "update")
+        {
+            return update_cli::run();
         }
     }
 

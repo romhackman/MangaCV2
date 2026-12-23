@@ -1,4 +1,4 @@
-# `src/pdf_builder.cpp` — Création des PDF
+# `src/core/pdf_builder.cpp` — Création des PDF
 
 ## Responsabilité
 

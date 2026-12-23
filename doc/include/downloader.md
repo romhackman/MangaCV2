@@ -1,19 +1,25 @@
-# `include/downloader.h` — API de téléchargement des images
+# `include/downloader.h` — downloader
 
 ## Rôle
 
-Déclare les statistiques `Stats` et `downloader::run()`, qui reçoit le scan, la liste des chapitres, le répertoire temporaire et renseigne les compteurs.
+API de téléchargement des images des chapitres.
 
 ## Éléments publics
 
-L’en-tête documente les types, fonctions et constantes accessibles aux autres unités de compilation. Pour connaître les algorithmes et les détails d’implémentation, consulter le fichier source associé plutôt que recopier son code ici.
+Les déclarations visibles dans cet en-tête comprennent notamment :
+
+- `namespace downloader`
+- `struct Stats`
+- `bool run(TaskContext& ctx, const ScrapeResult& manga, const std::vector<std::string>& names,`
 
 ## Dépendances et liens
 
-Implémenté par `src/downloader.cpp`; appelé par `src/pipeline.cpp`. Les structures de manga/chapitres viennent de `model.h`.
+Implémentation : `src/core/downloader.cpp`.
+
+Les structures métier sont décrites dans [`model.md`](model.md), les traitements longs dans [`task.md`](task.md) et les chemins/versions dans [`config.md`](config.md) lorsqu’ils sont concernés.
 
 ## Utilisation / précautions
 
-- Inclure cet en-tête plutôt que déclarer à nouveau ses fonctions ou structures.
-- Conserver les types et signatures de l’en-tête comme contrat entre modules.
-- Les types partagés sont décrits dans `model.md`; le contexte des traitements asynchrones dans `task.md`.
+- Inclure cet en-tête plutôt que redéclarer les types ou fonctions.
+- Considérer les signatures du fichier `.h` comme le contrat entre unités de compilation.
+- Pour le comportement détaillé, consulter le fichier d’implémentation actif indiqué ci-dessus.

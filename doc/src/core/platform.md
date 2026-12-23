@@ -1,4 +1,4 @@
-# `src/platform.cpp` — Adaptation à Windows
+# `src/core/platform.cpp` — Adaptation à Windows
 
 ## Responsabilité
 

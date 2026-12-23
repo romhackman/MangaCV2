@@ -1,19 +1,54 @@
-# `include/app.h` — État applicatif et navigation
+# `include/app.h` — app
 
 ## Rôle
 
-Déclare `Screen` et `App`, l’objet central qui contient les paramètres, la tâche active, les résultats, la bibliothèque, l’état de recherche et les chapitres sélectionnés. Les méthodes publiques organisent la navigation et déclenchent les opérations asynchrones.
+État global de l’application, énumération des écrans et méthodes de navigation, de recherche, de scraping, de téléchargement et de rafraîchissement.
 
 ## Éléments publics
 
-L’en-tête documente les types, fonctions et constantes accessibles aux autres unités de compilation. Pour connaître les algorithmes et les détails d’implémentation, consulter le fichier source associé plutôt que recopier son code ici.
+Les déclarations visibles dans cet en-tête comprennent notamment :
+
+- `enum class Screen { Home, Settings, Prepare, Search, Scraping, Chapters, Download, Done, Error };`
+- `struct App`
+- `std::string info;                            // petit message vert (accueil / parametres)`
+- `bool useDirectSearch = true;                 // false = base locale (sitemap)`
+- `void goHome(const std::string& message = "");`
+- `void goSettings();`
+- `void leaveSettings();`
+- `void fail(const std::string& message);`
+- `void stopAll();`
+- `void refreshIndex();`
+- `void refreshCache();`
+- `void refreshLibrary();`
+- `void selectFolder(const std::string& name);`
+- `void startSearchFlow();`
+- `void enterSearch();`
+- `void startPrepare(bool thenSearch);`
+- `void updateIndex();`
+- `void doSearch();`
+- `void cancelSearch();`
+- `void chooseResult(const SearchResult& r);`
+- `void startScrape(const SearchResult& r);`
+- `void startDownload();`
+- `void cancelDownload();`
+- `void openDestination();`
+- `void clearCacheOrConfirm();`
+- `int selectedCount() const;`
+- `void update();                               // appele a chaque image`
+- `void onWheel(int mx, int my, int dy);`
+- `void onPrepareDone();`
+- `void onSearchDone();`
+- `void onScrapeDone();`
+- `void onDownloadDone();`
 
 ## Dépendances et liens
 
-Inclut `model.h`, `pipeline.h`, `settings.h`, `storage.h` et `task.h`. Implémenté par `src/app.cpp`; consommé par `main.cpp` et les écrans.
+Implémentation : `src/app/app.cpp`.
+
+Les structures métier sont décrites dans [`model.md`](model.md), les traitements longs dans [`task.md`](task.md) et les chemins/versions dans [`config.md`](config.md) lorsqu’ils sont concernés.
 
 ## Utilisation / précautions
 
-- Inclure cet en-tête plutôt que déclarer à nouveau ses fonctions ou structures.
-- Conserver les types et signatures de l’en-tête comme contrat entre modules.
-- Les types partagés sont décrits dans `model.md`; le contexte des traitements asynchrones dans `task.md`.
+- Inclure cet en-tête plutôt que redéclarer les types ou fonctions.
+- Considérer les signatures du fichier `.h` comme le contrat entre unités de compilation.
+- Pour le comportement détaillé, consulter le fichier d’implémentation actif indiqué ci-dessus.

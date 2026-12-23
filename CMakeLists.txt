@@ -68,6 +68,7 @@ set(CORE_SOURCES
     src/core/platform.cpp
     src/core/task.cpp
     src/core/utils.cpp
+    src/core/update.cpp
 )
 
 # ---- sources APP (GUI) ----
@@ -94,6 +95,7 @@ set(CLI_SOURCES
     src/cli/c_chapter.cpp
     src/cli/c_download.cpp
     src/cli/c_storage.cpp
+    src/cli/c_update.cpp
     ${CORE_SOURCES}
 )
 

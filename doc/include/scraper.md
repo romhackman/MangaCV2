@@ -1,19 +1,24 @@
-# `include/scraper.h` — API d’extraction des chapitres
+# `include/scraper.h` — scraper
 
 ## Rôle
 
-Expose `scraper::fetch()` : à partir de l’URL d’un scan, remplit `ScrapeResult` ou retourne un message d’erreur.
+API d’extraction d’un scan en `ScrapeResult`.
 
 ## Éléments publics
 
-L’en-tête documente les types, fonctions et constantes accessibles aux autres unités de compilation. Pour connaître les algorithmes et les détails d’implémentation, consulter le fichier source associé plutôt que recopier son code ici.
+Les déclarations visibles dans cet en-tête comprennent notamment :
+
+- `namespace scraper`
+- `bool fetch(TaskContext& ctx, const std::string& url, ScrapeResult& out, std::string& error);`
 
 ## Dépendances et liens
 
-Implémenté par `src/scraper.cpp`; appelé par `App` après sélection d’un résultat. Utilise `model.h` et `task.h`.
+Implémentation : `src/core/scraper.cpp`.
+
+Les structures métier sont décrites dans [`model.md`](model.md), les traitements longs dans [`task.md`](task.md) et les chemins/versions dans [`config.md`](config.md) lorsqu’ils sont concernés.
 
 ## Utilisation / précautions
 
-- Inclure cet en-tête plutôt que déclarer à nouveau ses fonctions ou structures.
-- Conserver les types et signatures de l’en-tête comme contrat entre modules.
-- Les types partagés sont décrits dans `model.md`; le contexte des traitements asynchrones dans `task.md`.
+- Inclure cet en-tête plutôt que redéclarer les types ou fonctions.
+- Considérer les signatures du fichier `.h` comme le contrat entre unités de compilation.
+- Pour le comportement détaillé, consulter le fichier d’implémentation actif indiqué ci-dessus.
