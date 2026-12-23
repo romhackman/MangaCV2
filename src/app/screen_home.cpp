@@ -1,7 +1,6 @@
 // Accueil (bibliotheque + acces a la recherche) et Parametres
 #include "screens.h"
 
-#include "config.h"
 #include "gfx.h"
 #include "layout.h"
 #include "platform.h"
@@ -9,6 +8,8 @@
 
 #include <algorithm>
 #include <cmath>
+
+#include "gui_config.h"
 
 namespace screens
 {
