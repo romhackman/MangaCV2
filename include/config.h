@@ -11,7 +11,7 @@ namespace cfg
     constexpr const char* APP_NAME     = "MangaCV2";
     constexpr const char* APP_VERSION  = "v0.2.4";
     constexpr const char* CORE_VERSION = "v0.2.6";
-    constexpr const char* CLI_VERSION  = "v0.1.1";
+    constexpr const char* CLI_VERSION  = "v0.1.2";
     constexpr const char* APP_CREATOR  = "by romhackman";
 
     // Tous les chemins sont relatifs au dossier de l'exe
