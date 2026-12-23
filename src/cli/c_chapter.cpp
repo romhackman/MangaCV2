@@ -12,6 +12,7 @@
 #include <nlohmann/json.hpp>
 
 #include "model.h"
+#include "platform.h"
 #include "scraper.h"
 #include "task.h"
 
@@ -63,10 +64,6 @@ namespace chapter_cli
             }
         }
 
-        // Supporte :
-        // - chapitres separes par ',' ou espace : "1, 5, 9" ou "1 5 9"
-        // - plage avec '^' : "15^25"
-        // - combinaison : "1, 5, 15^25"
         bool parseSelection(
             const std::string& spec,
             std::size_t totalChapters,
@@ -81,7 +78,6 @@ namespace chapter_cli
             if (cleaned.empty())
                 return true;
 
-            // Uniformise les separateurs d'elements (espaces -> virgules)
             std::string normalized;
             normalized.reserve(cleaned.size());
             for (char ch : cleaned)
@@ -173,7 +169,7 @@ namespace chapter_cli
             outUrl.clear();
             outIdentifier.clear();
 
-            std::ifstream in(kSelectedMangaPath);
+            std::ifstream in(fs::path(kSelectedMangaPath), std::ios::binary);
             if (!in.is_open())
             {
                 std::cerr << "[Erreur] Aucun scan selectionne (" << kSelectedMangaPath
@@ -221,7 +217,8 @@ namespace chapter_cli
                 const fs::path outPath(kChaptersCachePath);
                 if (!outPath.parent_path().empty())
                 {
-                    fs::create_directories(outPath.parent_path());
+                    std::error_code ec;
+                    fs::create_directories(outPath.parent_path(), ec);
                 }
 
                 const bool hasExplicitSelection = !selectedIndices.empty();
@@ -267,7 +264,7 @@ namespace chapter_cli
                     doc["selected_total_images"] = selectedImages;
                 }
 
-                std::ofstream out(outPath, std::ios::out | std::ios::trunc);
+                std::ofstream out(outPath, std::ios::out | std::ios::trunc | std::ios::binary);
                 if (!out.is_open())
                     return false;
 
@@ -348,9 +345,13 @@ namespace chapter_cli
                       << "Chapitres : " << selectedIndices.size() << " / " << totalChapters << '\n'
                       << "Images    : " << selectedImages << " / " << totalAllImages << '\n'
                       << "\nTelechargement :\n"
-                      << "  mangacv2-cli.exe -dc                       Prepare le telechargement (destination : dossier courant).\n"
-                      << "  mangacv2-cli.exe -dc -o <chemin>           Prepare le telechargement vers un dossier de destination.\n"
-                      << "  Exemple : mangacv2-cli.exe -dc -o C:\\Users\\romhackman\n";
+                      << "  mangacv2-cli -dc                       Prepare le telechargement (destination : dossier courant).\n"
+                      << "  mangacv2-cli -dc -o <chemin>           Prepare le telechargement vers un dossier de destination.\n"
+#if defined(_WIN32)
+                      << "  Exemple : mangacv2-cli -dc -o C:\\Users\\romhackman\\Downloads\n";
+#else
+                      << "  Exemple : mangacv2-cli -dc -o ~/Downloads\n";
+#endif
         }
         else
         {
@@ -358,9 +359,9 @@ namespace chapter_cli
                       << "Chapitres : " << totalChapters << '\n'
                       << "Images    : " << totalAllImages << '\n'
                       << "\nPour selectionner des chapitres et calculer leurs images :\n"
-                      << "  mangacv2-cli.exe -ch \"1, 5, 9\"        (chapitres precis)\n"
-                      << "  mangacv2-cli.exe -ch 15^25            (plage de chapitres)\n"
-                      << "  mangacv2-cli.exe -ch \"1, 5, 15^25\"    (combinaison)\n";
+                      << "  mangacv2-cli -ch \"1, 5, 9\"        (chapitres precis)\n"
+                      << "  mangacv2-cli -ch 15^25            (plage de chapitres)\n"
+                      << "  mangacv2-cli -ch \"1, 5, 15^25\"    (combinaison)\n";
         }
 
         if (!saveChaptersToJson(result, selectedIndices, selectedImages))

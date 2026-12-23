@@ -18,7 +18,7 @@ namespace cli
     {
         const char* name = (progName && *progName)
             ? progName
-            : "mangacv2-cli.exe";
+            : "mangacv2-cli";
 
         std::cout
             << "Usage : " << name << " [option]\n\n"

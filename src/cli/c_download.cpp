@@ -11,6 +11,7 @@
 #include <iostream>
 #include <set>
 #include <string>
+#include <system_error>
 #include <thread>
 #include <vector>
 
@@ -18,6 +19,7 @@
 
 #include "model.h"
 #include "pipeline.h"
+#include "platform.h"
 #include "task.h"
 
 namespace fs = std::filesystem;
@@ -110,7 +112,6 @@ namespace download_cli
                 );
             }
 
-            // Poids indicatifs des 3 phases : Download (65%), Pdf (25%), Copy (10%)
             switch (p)
             {
                 case Phase::Idle:
@@ -164,7 +165,7 @@ namespace download_cli
                                (percent < 10 ? "  " : (percent < 100 ? " " : "")) +
                                std::to_string(percent) + "% - " + detail;
 
-            const std::size_t contentLen = line.size() - 1; // exclut '\r'
+            const std::size_t contentLen = line.size() - 1;
             if (contentLen < lastRenderedLen)
             {
                 line.append(lastRenderedLen - contentLen, ' ');
@@ -199,7 +200,6 @@ namespace download_cli
                 if (worker_.joinable())
                     worker_.join();
 
-                // Efface proprement la ligne de barre avant d'afficher la suite
                 if (lastLen_ > 0)
                 {
                     std::cout << '\r' << std::string(lastLen_, ' ') << '\r' << std::flush;
@@ -291,8 +291,6 @@ namespace download_cli
                 }
             }
 
-            // Si aucun chapitre n'est explicitement marque comme selectionne,
-            // tous les chapitres disponibles sont consideres comme selectionnes.
             if (!anyChapterSelectedFlag && !hasExplicitSelection)
             {
                 for (auto& ch : outManga.chapters)
@@ -322,7 +320,6 @@ namespace download_cli
         std::atomic<bool>& interrupted
     )
     {
-        // 1. Lecture optionnelle de -o <chemin>
         fs::path destination = launchDir;
         bool hasCustomOutput = false;
 
@@ -335,7 +332,7 @@ namespace download_cli
                     std::cerr << "[Erreur] Chemin manquant apres l'option -o.\n";
                     return 1;
                 }
-                destination = fs::path(argv[i + 1]);
+                destination = platform::pathFromUtf8(argv[i + 1]);
                 if (destination.is_relative())
                 {
                     destination = launchDir / destination;
@@ -345,18 +342,11 @@ namespace download_cli
             }
         }
 
-        // Normalise le chemin affiche
-        try
-        {
-            destination = fs::weakly_canonical(destination);
-        }
-        catch (...)
-        {
-            destination = destination.lexically_normal();
-        }
+        std::error_code ec;
+        fs::path canon = fs::weakly_canonical(destination, ec);
+        destination = ec ? destination.lexically_normal() : canon;
 
-        // 2. Chargement des chapitres depuis data/last_chapters.json
-        std::ifstream in(kChaptersCachePath);
+        std::ifstream in(fs::path(kChaptersCachePath), std::ios::binary);
         if (!in.is_open())
         {
             std::cerr << "[Erreur] Aucun chapitre trouve (" << kChaptersCachePath
@@ -401,16 +391,14 @@ namespace download_cli
             ? (std::to_string(targetChapters) + " / " + std::to_string(totalChapters) + " (selection)")
             : (std::to_string(totalChapters) + " (tous)");
 
-        // 3. Recapitulatif avant confirmation
         std::cout << "\n=== Recapitulatif du telechargement ===\n"
                   << "  Nom         : " << manga.title << '\n'
                   << "  Chapitres   : " << chaptersLabel << '\n'
                   << "  Pages       : " << targetPages << '\n'
-                  << "  Destination : " << destination.string()
+                  << "  Destination : " << platform::pathToUtf8(destination)
                   << (hasCustomOutput ? " (option -o)" : " (dossier courant)") << '\n'
                   << "=======================================\n\n";
 
-        // 4. Confirmation [y/n]
         if (!askConfirmation())
         {
             std::cout << "[Annule] Telechargement annule par l'utilisateur.\n";
@@ -423,7 +411,6 @@ namespace download_cli
             return 1;
         }
 
-        // 5. Execution du pipeline de telechargement avec barre de progression
         Logger logger;
         Progress progress;
         TaskContext ctx{

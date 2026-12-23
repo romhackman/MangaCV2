@@ -8,7 +8,10 @@
 #include <string>
 #include <vector>
 
+#include <nlohmann/json.hpp>
+
 #include "search.h"
+#include "task.h"
 
 namespace fs = std::filesystem;
 
@@ -49,7 +52,7 @@ namespace search_cli
                     {"results", items}
                 };
 
-                std::ofstream out(outPath, std::ios::out | std::ios::trunc);
+                std::ofstream out(outPath, std::ios::out | std::ios::trunc | std::ios::binary);
                 if (!out.is_open())
                     return false;
 
@@ -78,7 +81,7 @@ namespace search_cli
                     {"url", item.value("url", "")}
                 };
 
-                std::ofstream out(outPath, std::ios::out | std::ios::trunc);
+                std::ofstream out(outPath, std::ios::out | std::ios::trunc | std::ios::binary);
                 if (!out.is_open())
                     return false;
 
@@ -139,7 +142,7 @@ namespace search_cli
             if (!results.empty())
             {
                 std::cout << "\nPour choisir un resultat et lancer la recherche des chapitres :\n"
-                          << "  mangacv2-cli.exe -sl <chiffre>  (ex: mangacv2-cli.exe -sl 1)\n";
+                          << "  mangacv2-cli -sl <chiffre>  (ex: mangacv2-cli -sl 1)\n";
             }
         }
     }
@@ -173,10 +176,6 @@ namespace search_cli
             return 1;
         }
 
-        // ======================================================
-        // RECHERCHE LOCALE
-        // ======================================================
-
         if (localMode)
         {
             nlohmann::json scans;
@@ -200,10 +199,6 @@ namespace search_cli
 
             return 0;
         }
-
-        // ======================================================
-        // RECHERCHE EN LIGNE
-        // ======================================================
 
         Logger logger;
         Progress progress;
@@ -249,7 +244,7 @@ namespace search_cli
             return 1;
         }
 
-        std::ifstream in(kLastSearchPath);
+        std::ifstream in(kLastSearchPath, std::ios::binary);
         if (!in.is_open())
         {
             std::cerr << "[Erreur] Aucune recherche recente trouvee (" << kLastSearchPath

@@ -6,7 +6,7 @@
 
 **MangaCV2** est une application Windows en C++17 avec interface graphique SDL2, accompagnée d’une interface en ligne de commande (`mangacv2-cli`). Elle permet de rechercher un manga sur Anime-Sama ou dans un index local, de sélectionner un scan et des chapitres, de télécharger les images et de générer un PDF par chapitre.
 
-> Version du projet : **0.2.5** — ajout d’un système de détection de mise à jour dans le core
+> Version du projet : **0.2.6** — ajout d’un système de détection de mise à jour dans le core
 >
 > Version source app : **0.2.4** — changement du fichier de configuration GUI
 >
