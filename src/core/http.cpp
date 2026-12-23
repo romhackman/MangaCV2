@@ -1,6 +1,10 @@
 #include "http.h"
 
+#include <atomic>
+#include <filesystem>
 #include <fstream>
+#include <system_error>
+#include <utility>
 
 #include "platform.h"
 #include "utils.h"

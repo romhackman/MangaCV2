@@ -5,7 +5,7 @@
 
 struct ReleaseAsset {
     std::string name;
-    long long size;
+    long long size = 0;
     std::string downloadUrl;
 };
 

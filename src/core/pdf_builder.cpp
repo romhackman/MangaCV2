@@ -2,7 +2,10 @@
 
 #include <algorithm>
 #include <cctype>
+#include <filesystem>
 #include <fstream>
+#include <iterator>
+#include <system_error>
 #include <vector>
 
 #include <hpdf.h>
@@ -23,7 +26,11 @@ namespace
     std::vector<unsigned char> readFile(const fs::path& p)
     {
         std::ifstream f(p, std::ios::binary);
-        return std::vector<unsigned char>((std::istreambuf_iterator<char>(f)), std::istreambuf_iterator<char>());
+        if (!f) return {};
+        return std::vector<unsigned char>(
+            std::istreambuf_iterator<char>(f),
+            std::istreambuf_iterator<char>()
+        );
     }
 
     // Vrai format d'apres les premiers octets
@@ -200,7 +207,7 @@ namespace pdfbuilder
                 if (ctx.cancelled()) return false;
 
                 fs::path pdfName = chapterFolder.filename();
-                pdfName += L".pdf";                         // "Chapter 10.5" + ".pdf"
+                pdfName += ".pdf";                         // "Chapter 10.5" + ".pdf"
 
                 ctx.log.line("PDF : " + platform::pathToUtf8(chapterFolder.filename()));
                 if (createPdf(ctx, chapterFolder, outFolder / pdfName)) ++pdfCount;

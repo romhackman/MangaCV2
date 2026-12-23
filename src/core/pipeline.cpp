@@ -1,5 +1,10 @@
 #include "pipeline.h"
 
+#include <filesystem>
+#include <string>
+#include <system_error>
+#include <vector>
+
 #include "config.h"
 #include "downloader.h"
 #include "pdf_builder.h"

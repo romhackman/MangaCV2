@@ -3,7 +3,9 @@
 #include <chrono>
 #include <cstdio>
 #include <cstring>
+#include <filesystem>
 #include <fstream>
+#include <system_error>
 #include <thread>
 
 #include "http.h"
@@ -18,6 +20,8 @@ namespace
     bool looksLikeImage(const fs::path& p)
     {
         std::ifstream f(p, std::ios::binary);
+        if (!f) return false;
+
         unsigned char h[12] = {};
         f.read(reinterpret_cast<char*>(h), 12);
         const std::streamsize n = f.gcount();

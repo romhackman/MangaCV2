@@ -1,9 +1,13 @@
 #include "search.h"
 
 #include <cctype>
+#include <cstddef>
 #include <fstream>
 #include <sstream>
+#include <string>
 #include <unordered_set>
+#include <utility>
+#include <vector>
 
 #include "config.h"
 #include "domain.h"
@@ -190,7 +194,7 @@ namespace search
     {
         scans = json::object();
 
-        std::ifstream f(cfg::HERITAGE_FILE);
+        std::ifstream f(cfg::HERITAGE_FILE, std::ios::binary);
         if (!f) return false;
 
         try

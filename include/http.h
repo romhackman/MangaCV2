@@ -1,5 +1,5 @@
 // ==========================================================
-// http.h  -  Requetes HTTP (libcurl)
+// http.h  -  Requetes HTTP (libcurl, cross-platform)
 //
 // Une Session reutilise la meme connexion pour plusieurs requetes
 // (beaucoup plus rapide pour telecharger des dizaines d'images).

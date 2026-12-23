@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cctype>
+#include <cstdint>
 #include <cstdio>
 #include <utility>
 
@@ -56,7 +57,6 @@ namespace utils
         return name.empty() ? fallback : name;
     }
 
-    // Premier nombre (avec decimales) d'une chaine
     static bool firstNumber(const std::string& s, double& out)
     {
         size_t i = 0;
@@ -102,7 +102,6 @@ namespace utils
 
     std::string decodeHtml(std::string value)
     {
-        // &amp; en dernier pour ne pas decoder deux fois
         const std::pair<const char*, const char*> entities[] = {
             {"&lt;", "<"}, {"&gt;", ">"}, {"&quot;", "\""}, {"&#39;", "'"},
             {"&apos;", "'"}, {"&nbsp;", " "}, {"&amp;", "&"}

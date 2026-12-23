@@ -1,5 +1,5 @@
 // ==========================================================
-// platform.h  -  Tout ce qui est specifique a Windows
+// platform.h  -  Couche cross-platform (Windows & Linux)
 // ==========================================================
 #pragma once
 
@@ -18,18 +18,18 @@ namespace platform
 
     // ---- demarrage ----
     fs::path exeDir();
-    void     enterExeDir();            // SetCurrentDirectory(dossier de l'exe)
+    void     enterExeDir();            // Change le repertoire courant vers le dossier de l'exe
 
-    // Pas de console propre : si l'app est lancee depuis un terminal,
-    // on s'y rattache pour que les logs y apparaissent. Sinon, rien ne s'ouvre.
+    // Sur Windows : rattache a la console parente si lance depuis un terminal.
+    // Sur Linux : la sortie standard / terminal est deja disponible.
     void attachParentConsole();
     bool consoleActive();
     void consoleWrite(const std::string& line);
 
     // ---- dossiers / fichiers ----
-    std::string defaultDestination();            // Documents\Manga
-    std::string browseForFolder();               // boite de dialogue, "" si annule
-    void        openFolder(const fs::path& p);   // Explorateur
+    std::string defaultDestination();               // Documents/Manga (ou ~/Documents/Manga)
+    std::string browseForFolder();                  // boite de dialogue, "" si annule/indisponible
+    void        openFolder(const fs::path& p);      // Explorateur / gestionnaire de fichiers
     void        openInBrowser(const fs::path& file); // navigateur par defaut
 
     void showError(const std::string& title, const std::string& message);
