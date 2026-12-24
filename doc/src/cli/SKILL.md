@@ -1,5 +1,5 @@
 ---
-name: mangacv2-cli
+name: cli
 description: Comprehensive operational guide for running mangacv2-cli to resolve domains, build sitemap indexes, search manga online or locally, select titles and chapters, calculate page counts, download chapters/PDFs, clean cached data, and check for CLI updates.
 ---
 
