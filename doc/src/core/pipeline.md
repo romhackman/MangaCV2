@@ -14,6 +14,6 @@ Déclaré dans `include/pipeline.h`. Appelé par `App::startDownload()` dans `ap
 
 ## Points à retenir
 
-- Ce fichier fait partie de l’exécutable principal `MangaCV2` (sauf mention contraire dans la documentation des workers historiques).
+- Ce module du core est partagé par les cibles `MangaCV2` et `mangacv2-cli`.
 - Les traitements longs doivent respecter le `TaskContext` lorsqu’il est fourni : journaliser, publier la progression et vérifier l’annulation.
 - Les chemins persistants et temporaires sont centralisés dans `include/config.h`.

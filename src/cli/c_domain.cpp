@@ -1,6 +1,7 @@
 #include "c_domain.h"
 
 #include <chrono>
+#include <cstddef>
 #include <filesystem>
 #include <fstream>
 #include <iostream>
@@ -10,6 +11,7 @@
 #include <vector>
 
 #include "domain.h"
+#include "platform.h"
 #include "task.h"
 
 namespace fs = std::filesystem;
@@ -33,11 +35,11 @@ namespace
         return lines;
     }
 
-    void printNewLogs(const Logger& logger, size_t& printedCount)
+    void printNewLogs(const Logger& logger, std::size_t& printedCount)
     {
         const std::vector<std::string> allLines = splitLines(logger.full());
 
-        for (size_t i = printedCount; i < allLines.size(); ++i)
+        for (std::size_t i = printedCount; i < allLines.size(); ++i)
         {
             std::cout << allLines[i] << '\n';
         }
@@ -68,14 +70,14 @@ namespace domaine_cli
 
     bool printDomainJson(const std::string& relativePath)
     {
-        const fs::path filePath(relativePath);
-        std::ifstream file(filePath);
+        const fs::path filePath = platform::pathFromUtf8(relativePath);
+        std::ifstream file(filePath, std::ios::binary);
 
         if (!file)
         {
             std::cerr
                 << "[Erreur] Impossible d'ouvrir "
-                << filePath.string() << '\n';
+                << platform::pathToUtf8(filePath) << '\n';
             return false;
         }
 
@@ -107,7 +109,7 @@ namespace domaine_cli
             return domain::resolve(ctx, resolvedExt, error);
         });
 
-        size_t printedCount = 0;
+        std::size_t printedCount = 0;
 
         while (task.busy())
         {

@@ -1,5 +1,5 @@
 // ==========================================================
-// downloader.h  -  Telechargement des images (ancien download.exe)
+// downloader.h  -  Telechargement des images (cross-platform)
 // ==========================================================
 #pragma once
 

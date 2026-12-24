@@ -1,6 +1,6 @@
 // ==========================================================
 // utils.h  -  Texte, noms de fichiers, petit parseur HTML
-// (aucune dependance a Windows ni a SDL)
+// (aucune dependance a Windows, Linux ni a SDL)
 // ==========================================================
 #pragma once
 
@@ -14,7 +14,7 @@ namespace utils
     void        eraseLastChar(std::string& s);      // respecte l'UTF-8
     std::string formatBytes(std::uintmax_t bytes);
 
-    // Remplace les caracteres interdits sous Windows ; "fallback" si vide
+    // Remplace les caracteres interdits (compatibles Windows & Linux) ; "fallback" si vide
     std::string sanitizeName(std::string name, const std::string& fallback);
 
     // Tri "naturel" : Chapter 2 < Chapter 10 < Chapter 10.5

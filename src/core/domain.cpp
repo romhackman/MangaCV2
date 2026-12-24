@@ -1,15 +1,18 @@
 #include "domain.h"
 
+#include <cctype>
 #include <filesystem>
 #include <fstream>
+#include <set>
+#include <string>
+#include <system_error>
+#include <utility>
 
 #include <nlohmann/json.hpp>
 
 #include "config.h"
 #include "http.h"
 #include "utils.h"
-#include <cctype>
-#include <set>
 
 namespace fs = std::filesystem;
 using json = nlohmann::json;
@@ -180,7 +183,7 @@ namespace domain
             {
                 error = "Domaine de transfert invalide : " + transferUrl;
                 return false;
-            } 
+            }
 
             ctx.log.line("Nouveau domaine detecte : " + transferUrl);
 
@@ -205,7 +208,7 @@ namespace domain
             error = "Limite de 10 transferts atteinte.";
             return false;
         }
-        
+
         // Extraction de la dernière extension
         extension = extractExtension(finalUrl);
 
@@ -220,7 +223,7 @@ namespace domain
         std::error_code ec;
         fs::create_directories("data", ec);
 
-        std::ofstream file(cfg::DOMAIN_FILE, std::ios::trunc);
+        std::ofstream file(cfg::DOMAIN_FILE, std::ios::trunc | std::ios::binary);
         if (!file)
         {
             error = std::string("Impossible d'ecrire ") + cfg::DOMAIN_FILE;
@@ -234,7 +237,7 @@ namespace domain
 
     bool loadBaseUrl(std::string& baseUrl, std::string& error)
     {
-        std::ifstream file(cfg::DOMAIN_FILE);
+        std::ifstream file(cfg::DOMAIN_FILE, std::ios::binary);
         if (!file)
         {
             error = std::string("Impossible d'ouvrir ") + cfg::DOMAIN_FILE;

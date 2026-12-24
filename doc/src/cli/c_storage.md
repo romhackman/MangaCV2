@@ -6,7 +6,7 @@ Implémente `-clear` : supprime le contenu de `data/` tout en préservant le fic
 
 ## Interfaces et fonctionnement
 
-Les fonctions publiques sont déclarées dans [`include/c_storage.md`](../include/c_storage.md) lorsque l’en-tête correspondant existe. Les fonctions d’aide à l’analyse des arguments, de sérialisation et d’affichage restent internes au fichier.
+Les fonctions publiques sont déclarées dans [`include/c_storage.md`](../../include/c_storage.md) lorsque l’en-tête correspondant existe. Les fonctions d’aide à l’analyse des arguments, de sérialisation et d’affichage restent internes au fichier.
 
 ## Relations avec le reste du projet
 

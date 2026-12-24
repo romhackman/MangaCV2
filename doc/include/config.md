@@ -10,7 +10,7 @@ Les déclarations visibles dans cet en-tête comprennent notamment :
 
 - `namespace cfg`
   - **Fenêtre** : `WINDOW_W` (`1000`), `WINDOW_H` (`700`)
-  - **Identité & versions** : `APP_NAME` (`"MangaCV2"`), `APP_VERSION` (`"v0.2.3"`), `CORE_VERSION` (`"v0.2.5"`), `CLI_VERSION` (`"v0.1.1"`), `APP_CREATOR` (`"by romhackman"`)
+  - **Identité & versions** : `APP_NAME` (`"MangaCV2"`), `APP_VERSION` (`"v0.2.4"`), `CORE_VERSION` (`"v0.2.6"`), `CLI_VERSION` (`"v0.1.2"`), `APP_CREATOR` (`"by romhackman"`)
   - **Chemins de fichiers** *(relatifs au dossier de l'exécutable)* : `FONT_PATH` (`"data/font/yoruka.ttf"`), `SETTINGS_FILE` (`"settings.json"`), `DOMAIN_FILE` (`"data/domaine.json"`), `HERITAGE_FILE` (`"data/heritage.json"`), `LOG_FILE` (`"last_run.log"`)
   - **Dossiers** : `TEMP_DIR` (`"temp"`), `SCAN_DIR` (`"scan"`), `DATA_TEMP_DIR` (`"data/temp"`)
   - **URLs** : `PORTAL_URL` (`"https://anime-sama.pw"`), `DEFAULT_BASE` (`"https://anime-sama.to"`)

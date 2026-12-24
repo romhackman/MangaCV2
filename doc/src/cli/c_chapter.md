@@ -6,7 +6,7 @@ Récupère les chapitres du scan sélectionné ou d’une URL, interprète les s
 
 ## Interfaces et fonctionnement
 
-Les fonctions publiques sont déclarées dans [`include/c_chapter.md`](../include/c_chapter.md) lorsque l’en-tête correspondant existe. Les fonctions d’aide à l’analyse des arguments, de sérialisation et d’affichage restent internes au fichier.
+Les fonctions publiques sont déclarées dans [`include/c_chapter.md`](../../include/c_chapter.md) lorsque l’en-tête correspondant existe. Les fonctions d’aide à l’analyse des arguments, de sérialisation et d’affichage restent internes au fichier.
 
 ## Relations avec le reste du projet
 

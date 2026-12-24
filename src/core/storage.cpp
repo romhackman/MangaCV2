@@ -1,7 +1,10 @@
 #include "storage.h"
 
 #include <algorithm>
+#include <filesystem>
 #include <fstream>
+#include <system_error>
+#include <utility>
 
 #include "config.h"
 #include "platform.h"

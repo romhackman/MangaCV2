@@ -2,15 +2,15 @@
 
 ![MangaCV2 Logo](https://github.com/romhackman/MangaCV2/blob/main/resources/logo_app.png?raw=true)
 
-![Platform](https://img.shields.io/badge/platform-Windows-0078D6) ![C++17](https://img.shields.io/badge/C%2B%2B-17-00599C?logo=cplusplus) ![SDL2](https://img.shields.io/badge/GUI-SDL2-2E2E2E) ![License](https://img.shields.io/badge/license-MIT-green)
+![CLI](https://img.shields.io/badge/CLI-cross--platform-2E8B57) ![GUI](https://img.shields.io/badge/GUI-Windows-0078D6) ![C++17](https://img.shields.io/badge/C%2B%2B-17-00599C?logo=cplusplus) ![SDL2](https://img.shields.io/badge/GUI-SDL2-2E2E2E) ![License](https://img.shields.io/badge/license-MIT-green)
 
-**MangaCV2** est une application Windows en C++17 avec interface graphique SDL2, accompagnée d’une interface en ligne de commande (`mangacv2-cli`). Elle permet de rechercher un manga sur Anime-Sama ou dans un index local, de sélectionner un scan et des chapitres, de télécharger les images et de générer un PDF par chapitre.
+**MangaCV2** est un projet C++17 qui fournit une interface en ligne de commande multiplateforme (`mangacv2-cli`) et une application graphique SDL2 actuellement disponible sous Windows. La CLI et les modules métier associés prennent en charge Windows et Linux ; l’application graphique n’est pas encore multiplateforme. Elle permet de rechercher un manga sur Anime-Sama ou dans un index local, de sélectionner un scan et des chapitres, de télécharger les images et de générer un PDF par chapitre.
 
-> Version du projet : **0.2.5** — ajout d’un système de détection de mise à jour dans le core
+> Version du projet : **0.2.6** - CORE multiplateforme (Windows / Linux)
 >
-> Version source app : **0.2.4** — changement du fichier de configuration GUI
+> Version source app : **0.2.4** - APP windows 
 >
-> Version CLI : **0.1.1** — intégration du système de mise à jour dans le CLI
+> Version CLI : **0.1.2** — CLI multiplateforme (Windows / Linux)
 
 ## Sommaire
 
@@ -24,6 +24,7 @@
 - [Fichiers et données](#fichiers-et-données)
 - [Dépannage](#dépannage)
 - [Documentation technique](#documentation-technique)
+- [Signaler un bug ou demander une amélioration](#signaler-un-bug-ou-demander-une-amélioration)
 - [Respect des droits](#respect-des-droits)
 
 ## Fonctionnalités
@@ -49,14 +50,11 @@ MangaCV2/
 │   ├── app/           Interface graphique SDL2 et gestion de l’application
 │   ├── cli/           Point d’entrée et commandes CLI (mangacv2-cli)
 │   └── core/          Réseau, recherche, téléchargement, stockage et vérification de release
-├── workers/           Anciennes versions autonomes (référence historique)
 ├── resources/         Icônes, logo et ressources SVG
 ├── data/
 │   └── font/          Police de l’interface
 ├── doc/               Documentation technique détaillée
-│   ├── app/           Documentation des modules applicatifs
-│   ├── cli/           Documentation des modules CLI
-│   ├── core/          Documentation des modules métier
+│   ├── src/           Documentation des sources app/, cli/ et core/
 │   └── include/       Documentation des en-têtes publics
 └── dist/              Exécutables compilés (générés)
     ├── app/           MangaCV2.exe
@@ -91,7 +89,7 @@ make
 
 ```
 
-CMake place les exécutables dans `dist/app/MangaCV2.exe` et `dist/cli/mangacv2-cli.exe`. Pour compiler directement avec CMake/Ninja :
+La configuration CMake fournie dans cette version cible MSYS2 UCRT64 / MinGW et place les exécutables dans `dist/app/MangaCV2.exe` et `dist/cli/mangacv2-cli.exe`. La CLI est conçue pour fonctionner sur Windows et Linux, mais le script CMake et les commandes `make` fournis ici restent configurés pour l’environnement Windows MSYS2 ; une configuration de compilation Linux dédiée reste à prévoir. Pour compiler directement avec CMake/Ninja :
 
 ```bash
 cmake -S . -B build -G Ninja
@@ -121,7 +119,7 @@ L’option CMake `STATIC_LINK` est activée par défaut. `make static` configure
 
 ### Interface en ligne de commande (CLI)
 
-L’exécutable est `dist/cli/mangacv2-cli.exe`. Il utilise le dossier de l’exécutable comme répertoire de travail pour les fichiers internes, tout en conservant votre dossier de lancement initial pour interpréter une destination relative passée avec `-dc -o`.
+L’exécutable est `dist/cli/mangacv2-cli.exe` sous Windows. Sous Linux, le binaire CLI compilé pour la plateforme porte le nom `mangacv2-cli` (sans extension `.exe`). Il utilise le dossier de l’exécutable comme répertoire de travail pour les fichiers internes, tout en conservant votre dossier de lancement initial pour interpréter une destination relative passée avec `-dc -o`.
 
 #### Options générales et domaine
 
@@ -207,12 +205,16 @@ Les chemins centraux sont définis dans `include/config.h` et sont relatifs au d
 
 Le dossier [`doc/`](/doc/README.md) contient une fiche par module actif :
 
-* [`doc/src/app/`](/doc/src/app/README.md) : interface graphique et orchestration.
-* [`doc/src/core/`](/doc/src/core/README.md) : modules métier partagés.
-* [`doc/src/cli/`](/doc/src/cli/README.md) : commandes de l’interface en ligne de commande (`mangacv2-cli`).
-* [`doc/include/`](/doc/include/README.md) : en-têtes, contrats, types et constantes.
+* [`doc/src/app/`](doc/src/app/README.md) : interface graphique et orchestration.
+* [`doc/src/core/`](doc/src/core/README.md) : modules métier partagés.
+* [`doc/src/cli/`](doc/src/cli/README.md) : commandes de l’interface en ligne de commande (`mangacv2-cli`).
+* [`doc/include/`](doc/include/README.md) : en-têtes, contrats, types et constantes.
 
 Les pages décrivent les responsabilités et les relations entre fichiers sans recopier l’intégralité du code source.
+
+## Signaler un bug ou demander une amélioration
+
+Si vous rencontrez un bug, un problème d’installation ou d’utilisation, ou si vous souhaitez proposer une fonctionnalité, demandez la création d’une *issue* sur le dépôt GitHub : [github.com/romhackman/MangaCV2/issues](https://github.com/romhackman/MangaCV2/issues). Décrivez le comportement observé, les étapes permettant de reproduire le problème, le système utilisé (Windows ou Linux pour la CLI, Windows pour la GUI), la version du programme et, si possible, joignez les messages d’erreur ou le fichier `last_run.log`. Évitez d’inclure des informations personnelles ou des jetons d’accès dans les rapports.
 
 ## Respect des droits
 

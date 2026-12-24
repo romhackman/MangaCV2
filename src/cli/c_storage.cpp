@@ -2,9 +2,14 @@
 
 #include <algorithm>
 #include <cctype>
+#include <cstddef>
+#include <cstdint>
 #include <filesystem>
 #include <iostream>
 #include <string>
+#include <system_error>
+
+#include "platform.h"
 
 namespace fs = std::filesystem;
 
@@ -48,9 +53,8 @@ namespace storage_cli
         for (const fs::directory_entry& entry : fs::directory_iterator(dataDir, ec))
         {
             const fs::path& entryPath = entry.path();
-            const std::string filenameLower = toLowerAscii(entryPath.filename().string());
+            const std::string filenameLower = toLowerAscii(platform::pathToUtf8(entryPath.filename()));
 
-            // Conserve domaine.json (uniquement si c'est un fichier)
             if (filenameLower == "domaine.json" && entry.is_regular_file(ec))
             {
                 keptDomain = true;
@@ -63,7 +67,7 @@ namespace storage_cli
             if (removeEc)
             {
                 std::cerr << "[Erreur] Impossible de supprimer \""
-                          << entryPath.string() << "\" : "
+                          << platform::pathToUtf8(entryPath) << "\" : "
                           << removeEc.message() << '\n';
                 ++errorCount;
             }

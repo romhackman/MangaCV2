@@ -6,7 +6,7 @@ Gère la recherche distante ou locale, écrit les résultats de recherche et per
 
 ## Interfaces et fonctionnement
 
-Les fonctions publiques sont déclarées dans [`include/c_search.md`](../include/c_search.md) lorsque l’en-tête correspondant existe. Les fonctions d’aide à l’analyse des arguments, de sérialisation et d’affichage restent internes au fichier.
+Les fonctions publiques sont déclarées dans [`include/c_search.md`](../../include/c_search.md) lorsque l’en-tête correspondant existe. Les fonctions d’aide à l’analyse des arguments, de sérialisation et d’affichage restent internes au fichier.
 
 ## Relations avec le reste du projet
 

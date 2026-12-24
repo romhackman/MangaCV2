@@ -1,15 +1,16 @@
-
 #include "update.h"
 
 #include <cstdlib>
 #include <filesystem>
 #include <iostream>
 #include <string>
+#include <system_error>
 #include <vector>
 
-#include <windows.h>
 #include <curl/curl.h>
 #include <nlohmann/json.hpp>
+
+#include "platform.h"
 
 using json = nlohmann::json;
 namespace fs = std::filesystem;
@@ -37,24 +38,14 @@ namespace
             envBundle && *envBundle)
         {
             std::error_code ec;
-
-            if (fs::exists(envBundle, ec) && !ec)
-                return fs::absolute(envBundle).string();
+            fs::path envPath = platform::pathFromUtf8(envBundle);
+            if (fs::exists(envPath, ec) && !ec)
+                return platform::pathToUtf8(fs::absolute(envPath, ec));
         }
 
-        // Get the executable directory
-        char exePath[MAX_PATH];
-
-        DWORD length = GetModuleFileNameA(
-            nullptr,
-            exePath,
-            MAX_PATH
-        );
-
-        if (length == 0 || length >= MAX_PATH)
+        const fs::path exeDir = platform::exeDir();
+        if (exeDir.empty())
             return {};
-
-        fs::path exeDir = fs::path(exePath).parent_path();
 
         // Search for CA certificates next to the executable
         const std::vector<fs::path> candidates = {
@@ -65,9 +56,8 @@ namespace
         for (const auto& candidate : candidates)
         {
             std::error_code ec;
-
             if (fs::exists(candidate, ec) && !ec)
-                return candidate.string();
+                return platform::pathToUtf8(candidate);
         }
 
         return {};
@@ -102,7 +92,8 @@ namespace Update
         curl_easy_setopt(curl, CURLOPT_FOLLOWLOCATION, 1L);
         curl_easy_setopt(curl, CURLOPT_TIMEOUT, 15L);
 
-        // Configure CA certificates
+        // Configure CA certificates when a local/custom bundle is present;
+        // otherwise libcurl uses the system trust store (default on Linux).
         if (!caPath.empty())
         {
             std::cout << "[Update] CA certificate: "
@@ -122,10 +113,6 @@ namespace Update
                 curl_easy_cleanup(curl);
                 return false;
             }
-        }
-        else
-        {
-            std::cerr << "[Update] No CA certificate bundle found.\n";
         }
 
         // Perform HTTP request

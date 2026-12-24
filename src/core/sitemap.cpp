@@ -1,9 +1,13 @@
 #include "sitemap.h"
 
+#include <cstddef>
 #include <filesystem>
 #include <fstream>
+#include <string>
+#include <system_error>
 #include <unordered_map>
 #include <unordered_set>
+#include <utility>
 #include <vector>
 
 #include <nlohmann/json.hpp>
@@ -161,7 +165,7 @@ namespace sitemap
 
         std::error_code ec;
         fs::create_directories("data", ec);
-        std::ofstream out(cfg::HERITAGE_FILE, std::ios::trunc);
+        std::ofstream out(cfg::HERITAGE_FILE, std::ios::trunc | std::ios::binary);
         if (!out)
         {
             error = std::string("Impossible d'ecrire ") + cfg::HERITAGE_FILE;

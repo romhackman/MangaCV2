@@ -1,5 +1,5 @@
 // ==========================================================
-// pdf_builder.h  -  Images -> PDF avec libharu (ancien pdf.exe)
+// pdf_builder.h  -  Images -> PDF avec libharu (cross-platform)
 // ==========================================================
 #pragma once
 

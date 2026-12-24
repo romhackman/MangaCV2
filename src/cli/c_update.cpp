@@ -3,6 +3,7 @@
 #include <iostream>
 #include <string>
 #include <string_view>
+#include <utility>
 
 #include "config.h"
 #include "update.h"
@@ -18,10 +19,16 @@ namespace
         return version;
     }
 
-    // Extracts the version from an asset name such as "mangacv2-cli_win_v0.1.0.7z" -> "0.1.0"
+    // Supporte les noms d'archives Windows et Linux (ex. "mangacv2-cli_win_v0.1.0.7z" ou "mangacv2-cli_linux_v0.1.0.tar.gz")
     std::string extractCliVersion(const std::string& assetName)
     {
+#if defined(_WIN32)
         constexpr std::string_view prefix = "mangacv2-cli_win_v";
+#elif defined(__linux__)
+        constexpr std::string_view prefix = "mangacv2-cli_linux_v";
+#else
+        constexpr std::string_view prefix = "mangacv2-cli_";
+#endif
         if (assetName.rfind(prefix, 0) != 0)
         {
             return {};
@@ -29,14 +36,17 @@ namespace
 
         std::string version = assetName.substr(prefix.size());
 
-        // Strip archive extension (.7z or .zip)
-        if (version.size() > 3 && version.substr(version.size() - 3) == ".7z")
+        const std::string_view suffixes[] = {
+            ".tar.gz", ".tar.xz", ".tar.zst", ".tgz", ".7z", ".zip"
+        };
+        for (std::string_view ext : suffixes)
         {
-            version.resize(version.size() - 3);
-        }
-        else if (version.size() > 4 && version.substr(version.size() - 4) == ".zip")
-        {
-            version.resize(version.size() - 4);
+            if (version.size() > ext.size() &&
+                version.substr(version.size() - ext.size()) == ext)
+            {
+                version.resize(version.size() - ext.size());
+                break;
+            }
         }
 
         return version;
@@ -72,7 +82,7 @@ namespace update_cli
 
         if (!cliAsset)
         {
-            std::cerr << "[Error] No mangacv2-cli_win_v* file found in release "
+            std::cerr << "[Error] No CLI archive found for this platform in release "
                       << release.tag << ".\n";
             std::cerr << "Release URL: " << release.releaseUrl << '\n';
             return 1;

@@ -10,10 +10,10 @@ Le fichier d’implémentation réalise les fonctions déclarées dans l’en-t�
 
 ## Relations avec le reste du projet
 
-Déclaré dans `include/downloader.h`. Appelé par `pipeline.cpp`; utilise `http` pour les transferts, `platform` pour les chemins Windows et `utils` pour les noms de fichiers.
+Déclaré dans `include/downloader.h`. Appelé par `pipeline.cpp`; utilise `http` pour les transferts, `platform` pour les chemins indépendants du système et `utils` pour les noms de fichiers.
 
 ## Points à retenir
 
-- Ce fichier fait partie de l’exécutable principal `MangaCV2` (sauf mention contraire dans la documentation des workers historiques).
+- Ce module du core est partagé par les cibles `MangaCV2` et `mangacv2-cli`.
 - Les traitements longs doivent respecter le `TaskContext` lorsqu’il est fourni : journaliser, publier la progression et vérifier l’annulation.
 - Les chemins persistants et temporaires sont centralisés dans `include/config.h`.

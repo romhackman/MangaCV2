@@ -1,5 +1,7 @@
 # Sources core C++ actives
 
+Ces modules métier sont partagés entre la GUI et la CLI. La couche `platform` contient des branches Windows et Linux afin de permettre à la CLI d’être multiplateforme. La GUI reste toutefois Windows uniquement à ce stade.
+
 
 - [`domain.md`](domain.md)
 - [`downloader.md`](downloader.md)

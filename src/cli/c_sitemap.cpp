@@ -1,13 +1,15 @@
-
 #include "c_sitemap.h"
 
-#include "sitemap.h"
-
+#include <cstddef>
+#include <exception>
 #include <fstream>
 #include <iostream>
-#include <exception>
+#include <string>
 
 #include <nlohmann/json.hpp>
+
+#include "sitemap.h"
+#include "task.h"
 
 namespace sitemap_cli
 {
@@ -34,11 +36,7 @@ namespace sitemap_cli
 
         std::cout << "\n[OK] Base sitemap construite avec succes.\n";
 
-        // ==============================================
-        // STATISTIQUES DE LA BASE
-        // ==============================================
-
-        std::ifstream file("data/heritage.json");
+        std::ifstream file("data/heritage.json", std::ios::binary);
 
         if (!file)
         {
@@ -52,8 +50,8 @@ namespace sitemap_cli
             nlohmann::json data;
             file >> data;
 
-            size_t mangaCount = 0;
-            size_t scanCount = 0;
+            std::size_t mangaCount = 0;
+            std::size_t scanCount = 0;
 
             if (data.contains("scan") && data["scan"].is_object())
             {
@@ -61,6 +59,7 @@ namespace sitemap_cli
 
                 for (const auto& [manga, scans] : data["scan"].items())
                 {
+                    (void)manga;
                     if (scans.is_array())
                         scanCount += scans.size();
                 }
